@@ -647,7 +647,8 @@
             fsLoaded: false,
             fsExpanded: false,
             layoutMode: 'auto',
-            activeLayout: 'pc'
+            activeLayout: 'pc',
+            lastVariants: {}
         };
 
         const ALL_TASK_NUMS = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -658,6 +659,17 @@
 
         function pick(arr) {
             return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function pickFresh(key, arr) {
+            if (arr.length <= 1) return arr[0];
+            const lastIdx = state.lastVariants[key];
+            let idx = Math.floor(Math.random() * arr.length);
+            if (idx === lastIdx) {
+                idx = (idx + 1 + Math.floor(Math.random() * (arr.length - 1))) % arr.length;
+            }
+            state.lastVariants[key] = idx;
+            return arr[idx];
         }
 
         function gcd(a, b) {
@@ -1150,11 +1162,19 @@
             // -----------------------------------------------------------------
             1: (diff) => {
                 if (diff === 'einfach') {
-                    const a = pick([1, 2, 3]);
-                    const c = pick([1, 2, 3]);
-                    const xP = 2;
+                    const cfg = pickFresh('t1_e', [
+                        { a: 1, c: 2, xP: 2, b: 2 },
+                        { a: 2, c: 1, xP: 2, b: 2 },
+                        { a: 1, c: 3, xP: 1, b: 3 },
+                        { a: 3, c: 2, xP: 1, b: 2 },
+                        { a: 2, c: 4, xP: 1, b: 2 },
+                        { a: 1, c: 5, xP: 2, b: 3 },
+                        { a: 4, c: 1, xP: 1, b: 2 },
+                        { a: 2, c: 3, xP: 2, b: 1 }
+                    ]);
+                    const { a, c, xP, b } = cfg;
                     const yP = 3 * a * xP * xP + c;
-                    const area = a * 8 + c * 2;
+                    const area = a * Math.pow(b, 3) + c * b;
                     return {
                         num: 1,
                         part: 'A',
@@ -1163,29 +1183,37 @@
                         points: 8,
                         formulas: ['parameter_bestimmen', 'stammfunktion', 'flaecheninhalt_integral'],
                         prompt: `
-                            <p>Gegeben ist die Funktion $f_a(x) = ${3 * a === 3 ? '3a' : '3a'}x^2 + ${c}$ mit dem Parameter $a \\in \\mathbb{R}$. Der Graph von $f_a$ verläuft durch den Punkt $P(${xP} \\mid ${yP})$.</p>
+                            <p>Gegeben ist die Funktion $f_a(x) = 3a x^2 + ${c}$ mit dem Parameter $a \\in \\mathbb{R}$. Der Graph von $f_a$ verläuft durch den Punkt $P(${xP} \\mid ${yP})$.</p>
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
                                 <li>Bestimme den Wert des Parameters $a$ rechnerisch ohne Taschenrechner.</li>
                                 <li>Gib für $a = ${a}$ eine Stammfunktion $F(x)$ von $f(x) = ${3 * a}x^2 + ${c}$ an.</li>
-                                <li>Berechne den Inhalt der Fläche zwischen dem Graphen von $f$ und der $x$-Achse im Intervall $[0; 2]$.</li>
+                                <li>Berechne den Inhalt der Fläche zwischen dem Graphen von $f$ und der $x$-Achse im Intervall $[0; ${b}]$.</li>
                             </ol>
                         `,
                         solution: `
                             <p><strong>a) Parameter $a$ bestimmen:</strong></p>
-                            <p>Punkt $P(${xP} \\mid ${yP})$ einsetzen: $3a \\cdot ${xP}^2 + ${c} = ${yP} \\iff 12a = ${yP - c} \\iff a = ${a}$.</p>
+                            <p>Punkt $P(${xP} \\mid ${yP})$ einsetzen: $3a \\cdot ${xP}^2 + ${c} = ${yP} \\iff ${3 * xP * xP}a = ${yP - c} \\iff a = ${a}$.</p>
                             <p><strong>b) Stammfunktion:</strong></p>
                             <p>$$F(x) = ${a === 1 ? '' : a}x^3 + ${c}x$$</p>
-                            <p><strong>c) Flächeninhalt auf $[0; 2]$:</strong></p>
-                            <p>Da $f(x) > 0$ auf $[0; 2]$ gilt: $$A = \\int_0^2 (${3 * a}x^2 + ${c})\\,dx = \\left[${a === 1 ? '' : a}x^3 + ${c}x\\right]_0^2 = (${a * 8} + ${c * 2}) - 0 = ${area}\\text{ FE}$$</p>
+                            <p><strong>c) Flächeninhalt auf $[0; ${b}]$:</strong></p>
+                            <p>Da $f(x) > 0$ auf $[0; ${b}]$ gilt: $$A = \\int_0^{${b}} (${3 * a}x^2 + ${c})\\,dx = \\left[${a === 1 ? '' : a}x^3 + ${c}x\\right]_0^{${b}} = (${a * Math.pow(b, 3)} + ${c * b}) - 0 = ${area}\\text{ FE}$$</p>
                         `
                     };
                 }
 
                 if (diff === 'mittel') {
-                    // f_a(x) = -a*x^2 + 4a -> Nullstellen bei -2 und 2; Scheitel S(0|4a)
-                    const a = pick([1, 2, 3]);
-                    const y0 = 4 * a;
-                    // Integral von -2 bis 2 über (-a x^2 + 4a) dx = 2 * [-a/3 x^3 + 4a x]_0^2 = 2 * (-8a/3 + 8a) = 32a/3
+                    const cfg = pickFresh('t1_m', [
+                        { a: 1, r: 2 },
+                        { a: 2, r: 2 },
+                        { a: 3, r: 2 },
+                        { a: 1, r: 3 },
+                        { a: 2, r: 3 },
+                        { a: 3, r: 1 },
+                        { a: 4, r: 1 }
+                    ]);
+                    const { a, r } = cfg;
+                    const r2 = r * r;
+                    const y0 = a * r2;
                     return {
                         num: 1,
                         part: 'A',
@@ -1194,7 +1222,7 @@
                         points: 10,
                         formulas: ['parameter_bestimmen', 'stammfunktion', 'flaecheninhalt_integral'],
                         prompt: `
-                            <p>Gegeben ist die Funktionenschar $f_a(x) = -a x^2 + 4a$ mit $a > 0$. Der Graph schneidet die $y$-Achse im Punkt $S(0 \\mid ${y0})$.</p>
+                            <p>Gegeben ist die Funktionenschar $f_a(x) = -a x^2 + ${r2 === 1 ? '' : r2}a$ mit $a > 0$. Der Graph schneidet die $y$-Achse im Punkt $S(0 \\mid ${y0})$.</p>
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
                                 <li>Lies bzw. berechne den Parameter $a$ und gib die konkrete Funktionsgleichung $f(x)$ an.</li>
                                 <li>Bestimme die Nullstellen von $f$ sowie eine Stammfunktion $F(x)$.</li>
@@ -1203,19 +1231,39 @@
                         `,
                         solution: `
                             <p><strong>a) Parameter $a$:</strong></p>
-                            <p>$f_a(0) = 4a = ${y0} \\implies a = ${a}$. Also $f(x) = -${a === 1 ? '' : a}x^2 + ${y0}$.</p>
+                            <p>$f_a(0) = ${r2 === 1 ? '' : r2}a = ${y0} \\implies a = ${a}$. Also $f(x) = -${a === 1 ? '' : a}x^2 + ${y0}$.</p>
                             <p><strong>b) Nullstellen &amp; Stammfunktion:</strong></p>
-                            <p>$-${a === 1 ? '' : a}x^2 + ${y0} = 0 \\iff x^2 = 4 \\implies x_1 = -2, \\; x_2 = 2$.</p>
+                            <p>$-${a === 1 ? '' : a}x^2 + ${y0} = 0 \\iff x^2 = ${r2} \\implies x_1 = -${r}, \\; x_2 = ${r}$.</p>
                             <p>$$F(x) = -${fracLatex(a, 3)}x^3 + ${y0}x$$</p>
                             <p><strong>c) Eingeschlossener Flächeninhalt:</strong></p>
-                            <p>Wegen Achsensymmetrie gilt: $$A = 2 \\cdot \\int_0^2 (-${a === 1 ? '' : a}x^2 + ${y0})\\,dx = 2 \\cdot \\left[-${fracLatex(a, 3)}x^3 + ${y0}x\\right]_0^2 = 2 \\cdot \\left(-${fracLatex(8 * a, 3)} + ${2 * y0}\\right) = ${fracLatex(32 * a, 3)}\\text{ FE}$$</p>
+                            <p>Wegen Achsensymmetrie gilt: $$A = 2 \\cdot \\int_0^{${r}} (-${a === 1 ? '' : a}x^2 + ${y0})\\,dx = 2 \\cdot \\left[-${fracLatex(a, 3)}x^3 + ${y0}x\\right]_0^{${r}} = 2 \\cdot \\left(-${fracLatex(a * Math.pow(r, 3), 3)} + ${y0 * r}\\right) = ${fracLatex(4 * a * Math.pow(r, 3), 3)}\\text{ FE}$$</p>
                         `
                     };
                 }
 
-                // Schwer (LK, ohne TR): Parameter aus Integralwert bestimmen + Fläche mit Nullstelle
-                // f(x) = 3x^2 - 2ax -> Integral von 0 bis 2 = [x^3 - ax^2]_0^2 = 8 - 4a.
-                // Wähle a = 3 -> Integral = -4; Nullstelle bei x = 2 (da 3x^2 - 6x = 3x(x-2) = 0)
+                // Schwer (LK, ohne TR): Parameter aus Integralwert + Fläche mit Nullstelle
+                const cfg = pickFresh('t1_s', [
+                    { k: 2, a: 3, u: 2, upper: 3 },
+                    { k: 2, a: 3, u: 2, upper: 4 },
+                    { k: 2, a: 3, u: 1, upper: 3 },
+                    { k: 6, a: 1, u: 2, upper: 3 },
+                    { k: 6, a: 2, u: 2, upper: 5 },
+                    { k: 3, a: 2, u: 2, upper: 3 }
+                ]);
+                // f_a(x) = 3x^2 - k*a*x -> F_a(x) = x^3 - (k/2)*a*x^2
+                // Nullstelle x0 = k*a/3 (für alle configs ganzzahlig: 2, 2, 2, 2, 4, 2)
+                const { k, a, u, upper } = cfg;
+                const x0 = (k * a) / 3;
+                const intU = Math.pow(u, 3) - (k / 2) * a * u * u;
+                const fAtX0 = Math.pow(x0, 3) - (k / 2) * a * x0 * x0;
+                const fAtUpper = Math.pow(upper, 3) - (k / 2) * a * upper * upper;
+                const area1 = Math.abs(fAtX0);
+                const area2 = Math.abs(fAtUpper - fAtX0);
+                const totalArea = area1 + area2;
+                const halfK = k / 2;
+                const halfKTex = Number.isInteger(halfK) ? (halfK === 1 ? '' : `${halfK}`) : fracLatex(k, 2);
+                const halfKATex = Number.isInteger(halfK * a) ? `${halfK * a}` : fracLatex(k * a, 2);
+
                 return {
                     num: 1,
                     part: 'A',
@@ -1224,23 +1272,23 @@
                     points: 11,
                     formulas: ['parameter_bestimmen', 'stammfunktion', 'flaecheninhalt_integral'],
                     prompt: `
-                        <p>Gegeben ist die Funktionenschar $f_a(x) = 3x^2 - 2ax$ mit $a > 0$.</p>
+                        <p>Gegeben ist die Funktionenschar $f_a(x) = 3x^2 - ${k}ax$ mit $a > 0$.</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
                             <li>Bestimme eine Stammfunktion $F_a(x)$ in Abhängigkeit von $a$.</li>
-                            <li>Berechne $a$ ohne Taschenrechner so, dass $\\int_0^2 f_a(x)\\,dx = -4$ gilt.</li>
-                            <li>Berechne für $a = 3$ (also $f_3(x) = 3x^2 - 6x$) den <strong>gesamten Flächeninhalt</strong> zwischen dem Graphen von $f_3$ und der $x$-Achse im Intervall $[0; 3]$.</li>
+                            <li>Berechne $a$ ohne Taschenrechner so, dass $\\int_0^{${u}} f_a(x)\\,dx = ${intU}$ gilt.</li>
+                            <li>Berechne für $a = ${a}$ (also $f_{${a}}(x) = 3x^2 - ${k * a}x$) den <strong>gesamten Flächeninhalt</strong> zwischen dem Graphen von $f_{${a}}$ und der $x$-Achse im Intervall $[0; ${upper}]$.</li>
                         </ol>
                     `,
                     solution: `
                         <p><strong>a) Stammfunktion:</strong></p>
-                        <p>$$F_a(x) = x^3 - a x^2$$</p>
+                        <p>$$F_a(x) = x^3 - ${halfKTex}a x^2$$</p>
                         <p><strong>b) Parameter $a$ aus Integral:</strong></p>
-                        <p>$$\\int_0^2 (3x^2 - 2ax)\\,dx = \\left[x^3 - ax^2\\right]_0^2 = 8 - 4a = -4 \\iff 4a = 12 \\iff a = 3$$</p>
-                        <p><strong>c) Gesamtfläche auf $[0; 3]$ (Nullstelle beachten!):</strong></p>
-                        <p>Nullstellen von $f_3(x) = 3x(x - 2) = 0$ sind $x_1 = 0$ und $x_2 = 2$ (Vorzeichenwechsel im Intervall!).</p>
-                        <p>• Teil 1 auf $[0; 2]$: $\\left|\\int_0^2 f_3(x)\\,dx\\right| = |-4| = 4\\text{ FE}$.</p>
-                        <p>• Teil 2 auf $[2; 3]$: $\\int_2^3 f_3(x)\\,dx = [x^3 - 3x^2]_2^3 = (27 - 27) - (8 - 12) = 4\\text{ FE}$.</p>
-                        <p>Gesamtfläche: $A = 4 + 4 = 8\\text{ FE}$.</p>
+                        <p>$$\\int_0^{${u}} (3x^2 - ${k}ax)\\,dx = \\left[x^3 - ${halfKTex}ax^2\\right]_0^{${u}} = ${Math.pow(u, 3)} - ${halfK * u * u}a = ${intU} \\iff ${halfK * u * u}a = ${Math.pow(u, 3) - intU} \\iff a = ${a}$$</p>
+                        <p><strong>c) Gesamtfläche auf $[0; ${upper}]$ (Nullstelle beachten!):</strong></p>
+                        <p>Nullstellen von $f_{${a}}(x) = 3x(x - ${x0}) = 0$ sind $x_1 = 0$ und $x_2 = ${x0}$ (Vorzeichenwechsel im Intervall!).</p>
+                        <p>• Teil 1 auf $[0; ${x0}]$: $\\left|\\left[x^3 - ${halfKATex}x^2\\right]_0^{${x0}}\\right| = |${fAtX0}| = ${area1}\\text{ FE}$.</p>
+                        <p>• Teil 2 auf $[${x0}; ${upper}]$: $\\left[x^3 - ${halfKATex}x^2\\right]_{${x0}}^{${upper}} = (${fAtUpper}) - (${fAtX0}) = ${area2}\\text{ FE}$.</p>
+                        <p>Gesamtfläche: $A = ${area1} + ${area2} = ${totalArea}\\text{ FE}$.</p>
                     `
                 };
             },
@@ -1250,10 +1298,20 @@
             // -----------------------------------------------------------------
             3: (diff) => {
                 if (diff === 'einfach') {
-                    // Saubere Verteilung: x in {0, 2, 4, 6} mit p = 1/4, ?, 1/4, 1/4 -> fehlendes p = 1/4, E(X) = 3
-                    const step = pick([2, 4]);
-                    const vals = [0, step, 2 * step, 3 * step];
-                    const expVal = (vals[0] + vals[1] + vals[2] + vals[3]) / 4; // 1.5 * step
+                    const cfg = pickFresh('t3_e', [
+                        { vals: [0, 2, 4, 6], pNum: [1, 1, 1, 1], den: 4, miss: 1, cutIdx: 2 },
+                        { vals: [0, 4, 8, 12], pNum: [1, 1, 1, 1], den: 4, miss: 2, cutIdx: 2 },
+                        { vals: [1, 3, 4, 9], pNum: [1, 2, 1, 1], den: 5, miss: 1, cutIdx: 2 },
+                        { vals: [0, 3, 6, 9], pNum: [1, 2, 2, 1], den: 6, miss: 2, cutIdx: 2 },
+                        { vals: [-2, 0, 2, 6], pNum: [1, 1, 1, 1], den: 4, miss: 0, cutIdx: 2 },
+                        { vals: [0, 5, 10, 20], pNum: [2, 4, 3, 1], den: 10, miss: 3, cutIdx: 2 }
+                    ]);
+                    const { vals, pNum, den, miss, cutIdx } = cfg;
+                    const sumKnown = den - pNum[miss];
+                    const expNum = vals.reduce((acc, v, i) => acc + v * pNum[i], 0);
+                    const expVal = expNum / den;
+                    const geNum = pNum[cutIdx] + pNum[cutIdx + 1];
+
                     return {
                         num: 3,
                         part: 'A',
@@ -1265,33 +1323,45 @@
                             <p>Gegeben ist die Wahrscheinlichkeitsverteilung einer Zufallsgröße $X$:</p>
                             <div class="my-3 overflow-x-auto">
                                 <table class="w-full max-w-md border-collapse text-center text-sm">
-                                    <tr class="bg-slate-100 dark:bg-slate-800"><th class="border border-slate-300 dark:border-slate-700 p-2">$x_i$</th><td class="border border-slate-300 dark:border-slate-700 p-2">${vals[0]}</td><td class="border border-slate-300 dark:border-slate-700 p-2">${vals[1]}</td><td class="border border-slate-300 dark:border-slate-700 p-2">${vals[2]}</td><td class="border border-slate-300 dark:border-slate-700 p-2">${vals[3]}</td></tr>
-                                    <tr><th class="border border-slate-300 dark:border-slate-700 p-2">$P(X = x_i)$</th><td class="border border-slate-300 dark:border-slate-700 p-2">$\\frac{1}{4}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$?$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$\\frac{1}{4}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$\\frac{1}{4}$</td></tr>
+                                    <tr class="bg-slate-100 dark:bg-slate-800"><th class="border border-slate-300 dark:border-slate-700 p-2">$x_i$</th>${vals.map(v => `<td class="border border-slate-300 dark:border-slate-700 p-2">$${v}$</td>`).join('')}</tr>
+                                    <tr><th class="border border-slate-300 dark:border-slate-700 p-2">$P(X = x_i)$</th>${pNum.map((pn, idx) => `<td class="border border-slate-300 dark:border-slate-700 p-2">${idx === miss ? '$?$' : `$${fracLatex(pn, den)}$`}</td>`).join('')}</tr>
                                 </table>
                             </div>
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5">
-                                <li>Bestimme die fehlende Wahrscheinlichkeit $P(X = ${vals[1]})$.</li>
+                                <li>Bestimme die fehlende Wahrscheinlichkeit $P(X = ${vals[miss]})$.</li>
                                 <li>Berechne den Erwartungswert $E(X)$ ohne Taschenrechner.</li>
-                                <li>Berechne die Wahrscheinlichkeit $P(X \\ge ${vals[2]})$.</li>
+                                <li>Berechne die Wahrscheinlichkeit $P(X \\ge ${vals[cutIdx]})$.</li>
                             </ol>
                         `,
                         solution: `
                             <p><strong>a) Fehlende Wahrscheinlichkeit:</strong></p>
-                            <p>Da die Summe aller Wahrscheinlichkeiten $1$ beträgt: $P(X = ${vals[1]}) = 1 - \\frac{3}{4} = \\frac{1}{4}$.</p>
+                            <p>Da die Summe aller Wahrscheinlichkeiten $1$ beträgt: $P(X = ${vals[miss]}) = 1 - ${fracLatex(sumKnown, den)} = ${fracLatex(pNum[miss], den)}$.</p>
                             <p><strong>b) Erwartungswert $E(X)$:</strong></p>
-                            <p>$$E(X) = ${vals[0]} \\cdot \\frac{1}{4} + ${vals[1]} \\cdot \\frac{1}{4} + ${vals[2]} \\cdot \\frac{1}{4} + ${vals[3]} \\cdot \\frac{1}{4} = \\frac{${vals[0] + vals[1] + vals[2] + vals[3]}}{4} = ${fmtDE(expVal, 1)}$$</p>
-                            <p><strong>c) $P(X \\ge ${vals[2]})$:</strong></p>
-                            <p>$P(X \\ge ${vals[2]}) = P(X = ${vals[2]}) + P(X = ${vals[3]}) = \\frac{1}{4} + \\frac{1}{4} = \\frac{1}{2}$.</p>
+                            <p>$$E(X) = ${vals.map((v, i) => `(${v}) \\cdot ${fracLatex(pNum[i], den)}`).join(' + ')} = ${fracLatex(expNum, den)} = ${fmtDE(expVal, 2)}$$</p>
+                            <p><strong>c) $P(X \\ge ${vals[cutIdx]})$:</strong></p>
+                            <p>$P(X \\ge ${vals[cutIdx]}) = P(X = ${vals[cutIdx]}) + P(X = ${vals[cutIdx + 1]}) = ${fracLatex(pNum[cutIdx], den)} + ${fracLatex(pNum[cutIdx + 1], den)} = ${fracLatex(geNum, den)}$.</p>
                         `
                     };
                 }
 
                 if (diff === 'mittel') {
-                    // Glatte Standardabweichung ohne TR: X in {-6m, 0, 6m} mit p = 1/8, 3/4, 1/8 -> E(X) = 0, Var = 9m^2, sigma = 3m
-                    const mult = pick([1, 2]);
-                    const val = 6 * mult;
-                    const varVal = 9 * mult * mult;
-                    const sigVal = 3 * mult;
+                    const cfg = pickFresh('t3_m', [
+                        { c: 0, v: 6, pNum: 1, den: 8, shift: 2 },
+                        { c: 0, v: 4, pNum: 1, den: 8, shift: 3 },
+                        { c: 2, v: 6, pNum: 1, den: 8, shift: 4 },
+                        { c: 5, v: 8, pNum: 1, den: 8, shift: -3 },
+                        { c: 0, v: 10, pNum: 1, den: 8, shift: 5 },
+                        { c: 4, v: 3, pNum: 2, den: 9, shift: 2 },
+                        { c: 1, v: 6, pNum: 2, den: 9, shift: -1 }
+                    ]);
+                    const { c, v, pNum, den, shift } = cfg;
+                    const midNum = den - 2 * pNum;
+                    const x1 = c - v, x2 = c, x3 = c + v;
+                    const varVal = (2 * pNum * v * v) / den;
+                    const sigVal = Math.round(Math.sqrt(varVal));
+                    const shiftTxt = shift >= 0 ? `+ ${shift}` : `- ${Math.abs(shift)}`;
+                    const shiftWord = shift >= 0 ? `um $+${shift}$ erhöht` : `um $${Math.abs(shift)}$ verringert`;
+
                     return {
                         num: 3,
                         part: 'A',
@@ -1303,32 +1373,40 @@
                             <p>Die Tabelle zeigt die Wahrscheinlichkeitsverteilung einer Zufallsgröße $X$:</p>
                             <div class="my-3 overflow-x-auto">
                                 <table class="w-full max-w-md border-collapse text-center text-sm">
-                                    <tr class="bg-slate-100 dark:bg-slate-800"><th class="border border-slate-300 dark:border-slate-700 p-2">$x_i$</th><td class="border border-slate-300 dark:border-slate-700 p-2">$-${val}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$0$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$+${val}$</td></tr>
-                                    <tr><th class="border border-slate-300 dark:border-slate-700 p-2">$P(X = x_i)$</th><td class="border border-slate-300 dark:border-slate-700 p-2">$\\frac{1}{8}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$\\frac{3}{4}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$\\frac{1}{8}$</td></tr>
+                                    <tr class="bg-slate-100 dark:bg-slate-800"><th class="border border-slate-300 dark:border-slate-700 p-2">$x_i$</th><td class="border border-slate-300 dark:border-slate-700 p-2">$${x1}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$${x2}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$${x3}$</td></tr>
+                                    <tr><th class="border border-slate-300 dark:border-slate-700 p-2">$P(X = x_i)$</th><td class="border border-slate-300 dark:border-slate-700 p-2">$${fracLatex(pNum, den)}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$${fracLatex(midNum, den)}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$${fracLatex(pNum, den)}$</td></tr>
                                 </table>
                             </div>
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5">
                                 <li>Berechne den Erwartungswert $E(X)$.</li>
                                 <li>Berechne die Varianz $\\operatorname{Var}(X)$ und die Standardabweichung $\\sigma$ ohne Taschenrechner.</li>
-                                <li>Alle Werte $x_i$ werden nun um $+2$ erhöht (neue Zufallsgröße $Y = X + 2$). Gib $E(Y)$ und $\\sigma_Y$ ohne neue Tabellenrechnung an und begründe kurz.</li>
+                                <li>Alle Werte $x_i$ werden nun ${shiftWord} (neue Zufallsgröße $Y = X ${shiftTxt}$). Gib $E(Y)$ und $\\sigma_Y$ ohne neue Tabellenrechnung an und begründe kurz.</li>
                             </ol>
                         `,
                         solution: `
                             <p><strong>a) Erwartungswert:</strong></p>
-                            <p>$$E(X) = (-${val}) \\cdot \\frac{1}{8} + 0 \\cdot \\frac{3}{4} + ${val} \\cdot \\frac{1}{8} = 0$$</p>
+                            <p>$$E(X) = (${x1}) \\cdot ${fracLatex(pNum, den)} + (${x2}) \\cdot ${fracLatex(midNum, den)} + (${x3}) \\cdot ${fracLatex(pNum, den)} = ${c}$$</p>
                             <p><strong>b) Varianz &amp; Standardabweichung:</strong></p>
-                            <p>$$\\operatorname{Var}(X) = (-${val} - 0)^2 \\cdot \\frac{1}{8} + 0^2 \\cdot \\frac{3}{4} + (${val} - 0)^2 \\cdot \\frac{1}{8} = \\frac{${2 * val * val}}{8} = ${varVal}$$</p>
+                            <p>$$\\operatorname{Var}(X) = (${x1} - ${c})^2 \\cdot ${fracLatex(pNum, den)} + (${x2} - ${c})^2 \\cdot ${fracLatex(midNum, den)} + (${x3} - ${c})^2 \\cdot ${fracLatex(pNum, den)} = ${v * v} \\cdot ${fracLatex(2 * pNum, den)} = ${varVal}$$</p>
                             <p>$$\\sigma = \\sqrt{${varVal}} = ${sigVal}$$</p>
-                            <p><strong>c) Verschiebung $Y = X + 2$:</strong></p>
-                            <p>Der Erwartungswert verschiebt sich mit: $E(Y) = E(X) + 2 = 2$. Die Standardabweichung bleibt unverändert $\\sigma_Y = ${sigVal}$, da sich die Abstände der Werte vom Mittelwert nicht ändern.</p>
+                            <p><strong>c) Verschiebung $Y = X ${shiftTxt}$:</strong></p>
+                            <p>Der Erwartungswert verschiebt sich mit: $E(Y) = E(X) ${shiftTxt} = ${c + shift}$. Die Standardabweichung bleibt unverändert $\\sigma_Y = ${sigVal}$, da sich die Abstände der Werte vom Mittelwert nicht ändern.</p>
                         `
                     };
                 }
 
                 // Schwer (LK, ohne TR): Unbekannte Wahrscheinlichkeiten p und q aus E(X) bestimmen
-                // X in {0, 2, 6} mit P(X=0)=p, P(X=2)=1/2, P(X=6)=q -> p + q = 1/2
-                // E(X) = 1 + 6q. Wähle q = 1/4 -> E(X) = 2.5, p = 1/4.
-                // Oder q = 1/6 -> E(X) = 2, p = 1/3 -> Var(X) = 4*(1/3) + 0 + 16*(1/6) = 4/3 + 8/3 = 12/3 = 4 -> sigma = 2! Sehr elegant!
+                const cfg = pickFresh('t3_s', [
+                    { x: [0, 2, 6], exp: 2, varVal: 4, sig: 2, scale: 2 },
+                    { x: [0, 3, 9], exp: 3, varVal: 9, sig: 3, scale: 2 },
+                    { x: [0, 4, 12], exp: 4, varVal: 16, sig: 4, scale: 3 },
+                    { x: [1, 3, 7], exp: 3, varVal: 4, sig: 2, scale: 3 },
+                    { x: [2, 5, 11], exp: 5, varVal: 9, sig: 3, scale: 2 },
+                    { x: [-2, 1, 7], exp: 1, varVal: 9, sig: 3, scale: 3 }
+                ]);
+                const { x, exp, varVal, sig, scale } = cfg;
+                const d0 = x[0] - exp;
+                const d2 = x[2] - exp;
                 return {
                     num: 3,
                     part: 'A',
@@ -1340,25 +1418,25 @@
                         <p>Für eine Zufallsgröße $X$ ist folgende unvollständige Verteilung bekannt (mit $p, q > 0$):</p>
                         <div class="my-3 overflow-x-auto">
                             <table class="w-full max-w-md border-collapse text-center text-sm">
-                                <tr class="bg-slate-100 dark:bg-slate-800"><th class="border border-slate-300 dark:border-slate-700 p-2">$x_i$</th><td class="border border-slate-300 dark:border-slate-700 p-2">$0$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$2$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$6$</td></tr>
+                                <tr class="bg-slate-100 dark:bg-slate-800"><th class="border border-slate-300 dark:border-slate-700 p-2">$x_i$</th><td class="border border-slate-300 dark:border-slate-700 p-2">$${x[0]}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$${x[1]}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$${x[2]}$</td></tr>
                                 <tr><th class="border border-slate-300 dark:border-slate-700 p-2">$P(X = x_i)$</th><td class="border border-slate-300 dark:border-slate-700 p-2">$p$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$\\frac{1}{2}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$q$</td></tr>
                             </table>
                         </div>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5">
-                            <li>Bestimme $p$ und $q$ ohne Taschenrechner so, dass der Erwartungswert $E(X) = 2$ beträgt.</li>
+                            <li>Bestimme $p$ und $q$ ohne Taschenrechner so, dass der Erwartungswert $E(X) = ${exp}$ beträgt.</li>
                             <li>Berechne für diese Verteilung die Varianz $\\operatorname{Var}(X)$ und die Standardabweichung $\\sigma$.</li>
-                            <li>Wie ändert sich $\\sigma$, wenn alle Werte $x_i$ verdoppelt werden ($Z = 2X$)?</li>
+                            <li>Wie ändern sich $\\operatorname{Var}(X)$ und $\\sigma$, wenn alle Werte $x_i$ mit $${scale}$ multipliziert werden ($Z = ${scale}X$)?</li>
                         </ol>
                     `,
                     solution: `
                         <p><strong>a) $p$ und $q$ bestimmen:</strong></p>
-                        <p>Aus $E(X) = 0 \\cdot p + 2 \\cdot \\frac{1}{2} + 6 \\cdot q = 2$ folgt $1 + 6q = 2 \\iff 6q = 1 \\iff q = \\frac{1}{6}$.</p>
-                        <p>Da $p + \\frac{1}{2} + q = 1$, folgt $p = 1 - \\frac{1}{2} - \\frac{1}{6} = \\frac{1}{3}$.</p>
+                        <p>Aus $p + \\frac{1}{2} + q = 1$ folgt $p = \\frac{1}{2} - q$.</p>
+                        <p>Eingesetzt in $E(X) = (${x[0]}) \\cdot p + (${x[1]}) \\cdot \\frac{1}{2} + (${x[2]}) \\cdot q = ${exp}$ ergibt sich $q = \\frac{1}{6}$ und damit $p = \\frac{1}{2} - \\frac{1}{6} = \\frac{1}{3}$.</p>
                         <p><strong>b) Varianz &amp; Standardabweichung:</strong></p>
-                        <p>$$\\operatorname{Var}(X) = (0 - 2)^2 \\cdot \\frac{1}{3} + (2 - 2)^2 \\cdot \\frac{1}{2} + (6 - 2)^2 \\cdot \\frac{1}{6} = \\frac{4}{3} + 0 + \\frac{16}{6} = \\frac{4}{3} + \\frac{8}{3} = 4$$</p>
-                        <p>$$\\sigma = \\sqrt{4} = 2$$</p>
-                        <p><strong>c) Verdopplung $Z = 2X$:</strong></p>
-                        <p>Die Varianz vervierfacht sich ($\\operatorname{Var}(2X) = 4 \\cdot 4 = 16$), die Standardabweichung verdoppelt sich auf $\\sigma_Z = 2 \\cdot 2 = 4$.</p>
+                        <p>$$\\operatorname{Var}(X) = (${d0})^2 \\cdot \\frac{1}{3} + 0^2 \\cdot \\frac{1}{2} + (${d2})^2 \\cdot \\frac{1}{6} = ${fracLatex(d0 * d0, 3)} + ${fracLatex(d2 * d2, 6)} = ${varVal}$$</p>
+                        <p>$$\\sigma = \\sqrt{${varVal}} = ${sig}$$</p>
+                        <p><strong>c) Skalierung $Z = ${scale}X$:</strong></p>
+                        <p>Die Varianz ver-${scale * scale}-facht sich auf $\\operatorname{Var}(${scale}X) = ${scale * scale} \\cdot ${varVal} = ${scale * scale * varVal}$, die Standardabweichung ver-${scale}-facht sich auf $\\sigma_Z = ${scale} \\cdot ${sig} = ${scale * sig}$.</p>
                     `
                 };
             },
@@ -1368,11 +1446,19 @@
             // -----------------------------------------------------------------
             4: (diff) => {
                 if (diff === 'einfach') {
-                    const einsatz = 2;
-                    const isFair = pick([true, false]);
-                    const topWin = isFair ? 6 : 4;
-                    const expVal = isFair ? 2 : 1.5;
-                    const netExp = expVal - einsatz;
+                    const cfg = pickFresh('t4_e', [
+                        { ctx: 'Glücksrad-Spiel', einsatz: 2, x: [0, 2, 6], p: [[1, 2], [1, 4], [1, 4]] },
+                        { ctx: 'Glücksrad-Spiel', einsatz: 2, x: [0, 2, 4], p: [[1, 2], [1, 4], [1, 4]] },
+                        { ctx: 'Losbude-Spiel', einsatz: 3, x: [0, 2, 10], p: [[1, 2], [1, 4], [1, 4]] },
+                        { ctx: 'Urnen-Spiel', einsatz: 3, x: [0, 3, 6], p: [[1, 2], [1, 4], [1, 4]] },
+                        { ctx: 'Würfel-Spiel', einsatz: 2, x: [0, 3, 6], p: [[1, 2], [1, 3], [1, 6]] },
+                        { ctx: 'Karten-Spiel', einsatz: 4, x: [0, 4, 12], p: [[1, 2], [1, 4], [1, 4]] }
+                    ]);
+                    const { ctx, einsatz, x, p } = cfg;
+                    const g = x.map(v => v - einsatz);
+                    const expX = x.reduce((acc, v, i) => acc + v * (p[i][0] / p[i][1]), 0);
+                    const netExp = expX - einsatz;
+                    const isFair = Math.abs(netExp) < 1e-9;
 
                     return {
                         num: 4,
@@ -1382,11 +1468,11 @@
                         points: 8,
                         formulas: ['faires_spiel', 'erwartungswert_tabelle'],
                         prompt: `
-                            <p>Bei einem Glücksrad-Spiel beträgt der Einsatz $${einsatz}\\text{ €}$ pro Dreh. Die Zufallsgröße $X$ beschreibt die <strong>Auszahlung</strong> in Euro:</p>
+                            <p>Bei einem ${ctx} beträgt der Einsatz $${einsatz}\\text{ €}$ pro Runde. Die Zufallsgröße $X$ beschreibt die <strong>Auszahlung</strong> in Euro:</p>
                             <div class="my-3 overflow-x-auto">
                                 <table class="w-full max-w-md border-collapse text-center text-sm">
-                                    <tr class="bg-slate-100 dark:bg-slate-800"><th class="border border-slate-300 dark:border-slate-700 p-2">$x_i$ (Auszahlung in €)</th><td class="border border-slate-300 dark:border-slate-700 p-2">$0$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$2$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$${topWin}$</td></tr>
-                                    <tr><th class="border border-slate-300 dark:border-slate-700 p-2">$P(X = x_i)$</th><td class="border border-slate-300 dark:border-slate-700 p-2">$\\frac{1}{2}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$\\frac{1}{4}$</td><td class="border border-slate-300 dark:border-slate-700 p-2">$\\frac{1}{4}$</td></tr>
+                                    <tr class="bg-slate-100 dark:bg-slate-800"><th class="border border-slate-300 dark:border-slate-700 p-2">$x_i$ (Auszahlung in €)</th>${x.map(v => `<td class="border border-slate-300 dark:border-slate-700 p-2">$${v}$</td>`).join('')}</tr>
+                                    <tr><th class="border border-slate-300 dark:border-slate-700 p-2">$P(X = x_i)$</th>${p.map(([n, d]) => `<td class="border border-slate-300 dark:border-slate-700 p-2">$${fracLatex(n, d)}$</td>`).join('')}</tr>
                                 </table>
                             </div>
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5">
@@ -1397,55 +1483,95 @@
                         `,
                         solution: `
                             <p><strong>a) Mögliche Reingewinne:</strong></p>
-                            <p>$g_1 = 0 - ${einsatz} = -${einsatz}\\text{ €}$, $\\; g_2 = 2 - ${einsatz} = 0\\text{ €}$, $\\; g_3 = ${topWin} - ${einsatz} = +${topWin - einsatz}\\text{ €}$.</p>
+                            <p>$g_1 = ${g[0]}\\text{ €}$, $\\; g_2 = ${g[1]}\\text{ €}$, $\\; g_3 = ${g[2] >= 0 ? '+' : ''}${g[2]}\\text{ €}$.</p>
                             <p><strong>b) Erwarteter Reingewinn $E(G)$:</strong></p>
-                            <p>$$E(G) = (-${einsatz}) \\cdot \\frac{1}{2} + 0 \\cdot \\frac{1}{4} + (${topWin - einsatz}) \\cdot \\frac{1}{4} = -1 + ${fracLatex(topWin - einsatz, 4)} = ${fmtDE(netExp, 2)}\\text{ €}$$</p>
+                            <p>$$E(G) = ${g.map((gv, i) => `(${gv}) \\cdot ${fracLatex(p[i][0], p[i][1])}`).join(' + ')} = ${fmtDE(netExp, 2)}\\text{ €}$$</p>
                             <p><strong>c) Fairness-Beurteilung:</strong></p>
-                            <p>${isFair ? 'Da $E(G) = 0\\text{ €}$ gilt (bzw. $E(X) = 2\\text{ €} = \\text{Einsatz}$), ist das Spiel <strong>fair</strong>.' : 'Da $E(G) = -0{,}50\\text{ €} \\ne 0$ gilt, ist das Spiel <strong>nicht fair</strong> (der Spieler verliert im Schnitt 50 Cent pro Spiel).'}</p>
+                            <p>${isFair
+                                ? `Da $E(G) = 0\\text{ €}$ gilt (bzw. $E(X) = ${einsatz}\\text{ €} = \\text{Einsatz}$), ist das Spiel <strong>fair</strong>.`
+                                : (netExp < 0
+                                    ? `Da $E(G) = ${fmtDE(netExp, 2)}\\text{ €} < 0$ gilt, ist das Spiel <strong>nicht fair</strong> (Vorteil für den Betreiber).`
+                                    : `Da $E(G) = +${fmtDE(netExp, 2)}\\text{ €} > 0$ gilt, ist das Spiel <strong>nicht fair</strong> (Vorteil für den Spieler).`)}</p>
                         `
                     };
                 }
 
                 if (diff === 'mittel') {
-                    const einsatz = pick([3, 4]);
-                    // Würfelspiel: 1-3 -> 0 €, 4-5 -> 2 €, 6 -> a €
-                    // E(X) = 0*(1/2) + 2*(1/3) + a*(1/6) = 2/3 + a/6 = einsatz -> a = 6*einsatz - 4
-                    const aFair = 6 * einsatz - 4;
+                    const cfg = pickFresh('t4_m', [
+                        { einsatz: 3, midWin: 2, aAlt: 8, desc: 'Ein fairer sechsseitiger Würfel wird einmal geworfen', e1: 'Bei den Augenzahlen 1, 2 oder 3', e2: 'Bei 4 oder 5', e3: 'Bei einer 6', p: [[1, 2], [1, 3], [1, 6]] },
+                        { einsatz: 4, midWin: 2, aAlt: 14, desc: 'Ein fairer sechsseitiger Würfel wird einmal geworfen', e1: 'Bei den Augenzahlen 1, 2 oder 3', e2: 'Bei 4 oder 5', e3: 'Bei einer 6', p: [[1, 2], [1, 3], [1, 6]] },
+                        { einsatz: 3, midWin: 3, aAlt: 12, desc: 'Ein Glücksrad mit 6 gleich großen Sektoren wird gedreht', e1: 'Auf den 3 roten Feldern', e2: 'Auf den 2 blauen Feldern', e3: 'Auf dem 1 goldenen Feld', p: [[1, 2], [1, 3], [1, 6]] },
+                        { einsatz: 2, midWin: 2, aAlt: 10, desc: 'Ein Glücksrad mit 8 gleich großen Sektoren wird gedreht', e1: 'Auf den 4 weißen Feldern', e2: 'Auf den 3 grünen Feldern', e3: 'Auf dem 1 Hauptgewinn-Feld', p: [[1, 2], [3, 8], [1, 8]] },
+                        { einsatz: 3, midWin: 4, aAlt: 8, desc: 'Aus einer Urne mit 4 schwarzen, 2 weißen und 2 roten Kugeln wird 1 Kugel gezogen', e1: 'Bei einer schwarzen Kugel', e2: 'Bei einer weißen Kugel', e3: 'Bei einer roten Kugel', p: [[1, 2], [1, 4], [1, 4]] }
+                    ]);
+                    const { einsatz, midWin, aAlt, desc, e1, e2, e3, p } = cfg;
+                    const midContrib = midWin * (p[1][0] / p[1][1]);
+                    const aFair = Math.round((einsatz - midContrib) * (p[2][1] / p[2][0]));
+                    const eFairAlt = midContrib + aAlt * (p[2][0] / p[2][1]);
+
                     return {
                         num: 4,
                         part: 'A',
-                        title: 'Spiel fair gestalten (Würfelspiel, ohne TR)',
+                        title: 'Spiel fair gestalten (ohne TR)',
                         category: 'Stochastik',
                         points: 10,
                         formulas: ['faires_spiel', 'erwartungswert_tabelle'],
                         prompt: `
-                            <p>Ein fairer sechsseitiger Würfel wird einmal geworfen. Der Einsatz beträgt $${einsatz}\\text{ €}$:</p>
+                            <p>${desc}. Der Einsatz beträgt $${einsatz}\\text{ €}$:</p>
                             <ul class="list-disc pl-5 space-y-1 my-2">
-                                <li>Bei den Augenzahlen 1, 2 oder 3 erhält man keine Auszahlung ($0\\text{ €}$).</li>
-                                <li>Bei 4 oder 5 erhält man $2\\text{ €}$ Auszahlung.</li>
-                                <li>Bei einer 6 erhält man den Hauptgewinn von $a\\text{ €}$.</li>
+                                <li>${e1} erhält man keine Auszahlung ($0\\text{ €}$).</li>
+                                <li>${e2} erhält man $${midWin}\\text{ €}$ Auszahlung.</li>
+                                <li>${e3} erhält man den Hauptgewinn von $a\\text{ €}$.</li>
                             </ul>
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5">
                                 <li>Stelle die Wahrscheinlichkeitsverteilung für die Auszahlung $X$ auf.</li>
                                 <li>Bestimme den Hauptgewinn $a$ so, dass das Spiel fair ist.</li>
-                                <li>Wie hoch müsste stattdessen der Einsatz $e$ sein, damit das Spiel bei einem Hauptgewinn von $a = 8\\text{ €}$ fair wäre?</li>
+                                <li>Wie hoch müsste stattdessen der Einsatz $e$ sein, damit das Spiel bei einem Hauptgewinn von $a = ${aAlt}\\text{ €}$ fair wäre?</li>
                             </ol>
                         `,
                         solution: `
                             <p><strong>a) Verteilung von $X$:</strong></p>
-                            <p>$P(X = 0) = \\frac{3}{6} = \\frac{1}{2}$, $\\; P(X = 2) = \\frac{2}{6} = \\frac{1}{3}$, $\\; P(X = a) = \\frac{1}{6}$.</p>
+                            <p>$P(X = 0) = ${fracLatex(p[0][0], p[0][1])}$, $\\; P(X = ${midWin}) = ${fracLatex(p[1][0], p[1][1])}$, $\\; P(X = a) = ${fracLatex(p[2][0], p[2][1])}$.</p>
                             <p><strong>b) Fairer Hauptgewinn $a$:</strong></p>
-                            <p>$$E(X) = 0 \\cdot \\frac{1}{2} + 2 \\cdot \\frac{1}{3} + a \\cdot \\frac{1}{6} = ${einsatz} \\iff \\frac{4 + a}{6} = ${einsatz} \\iff 4 + a = ${6 * einsatz} \\iff a = ${aFair}\\text{ €}$$</p>
-                            <p><strong>c) Fairer Einsatz $e$ bei $a = 8\\text{ €}$:</strong></p>
-                            <p>$$e = E(X) = 0 \\cdot \\frac{1}{2} + 2 \\cdot \\frac{1}{3} + 8 \\cdot \\frac{1}{6} = \\frac{4}{6} + \\frac{8}{6} = \\frac{12}{6} = 2\\text{ €}$$</p>
+                            <p>$$E(X) = 0 \\cdot ${fracLatex(p[0][0], p[0][1])} + ${midWin} \\cdot ${fracLatex(p[1][0], p[1][1])} + a \\cdot ${fracLatex(p[2][0], p[2][1])} = ${einsatz} \\implies a = ${aFair}\\text{ €}$$</p>
+                            <p><strong>c) Fairer Einsatz $e$ bei $a = ${aAlt}\\text{ €}$:</strong></p>
+                            <p>$$e = E(X) = ${midWin} \\cdot ${fracLatex(p[1][0], p[1][1])} + ${aAlt} \\cdot ${fracLatex(p[2][0], p[2][1])} = ${fmtDE(eFairAlt, 2)}\\text{ €}$$</p>
                         `
                     };
                 }
 
-                // Schwer (LK, ohne TR): Zweistufiges Spiel (z.B. 2 Münzen oder Urne) + Fairness & Veranstaltergewinn
-                // Einsatz e = 2 €, 2 faire Münzen: 2x Kopf (1/4) -> a €, 1x Kopf (1/2) -> 1 €, 0x Kopf (1/4) -> 0 €
-                // E(X) = a/4 + 1/2 = 2 -> a = 6 €
-                // Bei 100 Spielen will Betreiber 25 € Gewinn -> pro Spiel 0,25 € -> E(X) = 1,75 -> a/4 + 0,5 = 1,75 -> a = 5 €!
+                // Schwer (LK, ohne TR): Zweistufiges Spiel + Veranstaltergewinn
+                const cfg = pickFresh('t4_s', [
+                    {
+                        intro: 'Auf einem Schulfest kostet ein Spiel $2\\text{ €}$ Einsatz. Dabei werden zwei faire Münzen gleichzeitig geworfen:',
+                        items: ['Keinmal "Kopf": $0\\text{ €}$ Auszahlung', 'Genau einmal "Kopf": $1\\text{ €}$ Auszahlung', 'Zweimal "Kopf": $a\\text{ €}$ Auszahlung'],
+                        probs: ['\\frac{1}{4}', '\\frac{1}{2}', '\\frac{1}{4}'],
+                        einsatz: 2, aFair: 6, games: 100, profit: 25, profitPerGame: '0{,}25', aProfit: 5,
+                        inc: '0{,}50', limit: '0{,}40', allowed: false
+                    },
+                    {
+                        intro: 'Auf einem Sommerfest kostet ein Spiel $3\\text{ €}$ Einsatz. Dabei werden zwei faire Münzen gleichzeitig geworfen:',
+                        items: ['Keinmal "Zahl": $0\\text{ €}$ Auszahlung', 'Genau einmal "Zahl": $2\\text{ €}$ Auszahlung', 'Zweimal "Zahl": $a\\text{ €}$ Auszahlung'],
+                        probs: ['\\frac{1}{4}', '\\frac{1}{2}', '\\frac{1}{4}'],
+                        einsatz: 3, aFair: 8, games: 100, profit: 50, profitPerGame: '0{,}50', aProfit: 6,
+                        inc: '0{,}30', limit: '0{,}40', allowed: true
+                    },
+                    {
+                        intro: 'Ein Verein bietet ein Glücksrad mit 8 gleich großen Sektoren für $2\\text{ €}$ Einsatz an (4× Niete, 3× Kleingewinn, 1× Hauptgewinn):',
+                        items: ['Niete: $0\\text{ €}$ Auszahlung', 'Kleingewinn: $2\\text{ €}$ Auszahlung', 'Hauptgewinn: $a\\text{ €}$ Auszahlung'],
+                        probs: ['\\frac{1}{2}', '\\frac{3}{8}', '\\frac{1}{8}'],
+                        einsatz: 2, aFair: 10, games: 80, profit: 20, profitPerGame: '0{,}25', aProfit: 8,
+                        inc: '0{,}50', limit: '0{,}30', allowed: false
+                    },
+                    {
+                        intro: 'Ein Spiel mit zwei fairen sechsseitigen Würfeln kostet $3\\text{ €}$ Einsatz:',
+                        items: ['Kein Pasch: $0\\text{ €}$ Auszahlung', 'Pasch (außer 6er-Pasch): $6\\text{ €}$ Auszahlung', '6er-Pasch: $a\\text{ €}$ Auszahlung'],
+                        probs: ['\\frac{5}{6}', '\\frac{5}{36}', '\\frac{1}{36}'],
+                        einsatz: 3, aFair: 78, games: 100, profit: 50, profitPerGame: '0{,}50', aProfit: 60,
+                        inc: '0{,}25', limit: '0{,}30', allowed: true
+                    }
+                ]);
+
                 return {
                     num: 4,
                     part: 'A',
@@ -1454,27 +1580,24 @@
                     points: 11,
                     formulas: ['faires_spiel', 'erwartungswert_tabelle'],
                     prompt: `
-                        <p>Auf einem Schulfest kostet ein Spiel $2\\text{ €}$ Einsatz. Dabei werden zwei faire Münzen gleichzeitig geworfen:</p>
+                        <p>${cfg.intro}</p>
                         <ul class="list-disc pl-5 space-y-1 my-2">
-                            <li>Keinmal "Kopf": $0\\text{ €}$ Auszahlung</li>
-                            <li>Genau einmal "Kopf": $1\\text{ €}$ Auszahlung</li>
-                            <li>Zweimal "Kopf": $a\\text{ €}$ Auszahlung</li>
+                            ${cfg.items.map(it => `<li>${it}</li>`).join('')}
                         </ul>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5">
                             <li>Bestimme die Wahrscheinlichkeiten für alle drei Ausgänge und berechne $a$ so, dass das Spiel fair ist.</li>
-                            <li>Der Abiturjahrgang möchte bei $100$ Spielen im Erwartungswert genau $25\\text{ €}$ Überschuss für die Abikasse einnehmen. Auf welchen Betrag muss $a$ dafür gesenkt werden?</li>
-                            <li>Begründe, ob der Einsatz bei festem $a = 6\\text{ €}$ um $0{,}50\\text{ €}$ erhöht werden darf, wenn der erwartete Verlust pro Spiel für die Spieler höchstens $0{,}40\\text{ €}$ betragen soll.</li>
+                            <li>Der Veranstalter möchte bei $${cfg.games}$ Spielen im Erwartungswert genau $${cfg.profit}\\text{ €}$ Überschuss einnehmen. Auf welchen Betrag muss $a$ dafür gesenkt werden?</li>
+                            <li>Begründe, ob der Einsatz bei festem $a = ${cfg.aFair}\\text{ €}$ um $${cfg.inc}\\text{ €}$ erhöht werden darf, wenn der erwartete Verlust pro Spiel für die Spieler höchstens $${cfg.limit}\\text{ €}$ betragen soll.</li>
                         </ol>
                     `,
                     solution: `
                         <p><strong>a) Wahrscheinlichkeiten &amp; faires $a$:</strong></p>
-                        <p>$P(0\\times K) = \\frac{1}{4}$, $\\; P(1\\times K) = \\frac{2}{4} = \\frac{1}{2}$, $\\; P(2\\times K) = \\frac{1}{4}$.</p>
-                        <p>Faires Spiel ($E(X) = 2$): $0 \\cdot \\frac{1}{4} + 1 \\cdot \\frac{1}{2} + a \\cdot \\frac{1}{4} = 2 \\iff \\frac{a}{4} = \\frac{3}{2} \\iff a = 6\\text{ €}$.</p>
-                        <p><strong>b) $25\\text{ €}$ Überschuss bei $100$ Spielen ($0{,}25\\text{ €}$ pro Spiel):</strong></p>
-                        <p>Erwartete Auszahlung darf nur $E(X) = 2 - 0{,}25 = 1{,}75\\text{ €}$ betragen:</p>
-                        <p>$$\\frac{1}{2} + \\frac{a}{4} = \\frac{7}{4} \\iff \\frac{a}{4} = \\frac{5}{4} \\iff a = 5\\text{ €}$$</p>
+                        <p>Die Wahrscheinlichkeiten betragen $${cfg.probs[0]}$, $${cfg.probs[1]}$ und $${cfg.probs[2]}$.</p>
+                        <p>Aus der Fairnessbedingung $E(X) = ${cfg.einsatz}\\text{ €}$ ergibt sich durch Umstellen $a = ${cfg.aFair}\\text{ €}$.</p>
+                        <p><strong>b) $${cfg.profit}\\text{ €}$ Überschuss bei $${cfg.games}$ Spielen ($${cfg.profitPerGame}\\text{ €}$ pro Spiel):</strong></p>
+                        <p>Die erwartete Auszahlung darf nur noch $E(X) = ${cfg.einsatz} - ${cfg.profitPerGame}$ betragen. Auflösen nach $a$ liefert $a = ${cfg.aProfit}\\text{ €}$.</p>
                         <p><strong>c) Beurteilung der Einsatzerhöhung:</strong></p>
-                        <p>Bei $a = 6\\text{ €}$ ist $E(X) = 2\\text{ €}$. Erhöht man den Einsatz auf $2{,}50\\text{ €}$, beträgt der erwartete Reingewinn $E(G) = 2 - 2{,}50 = -0{,}50\\text{ €}$. Der erwartete Verlust ($0{,}50\\text{ €}$) überschreitet die Grenze von $0{,}40\\text{ €}$ – also <strong>nein</strong>.</p>
+                        <p>Bei $a = ${cfg.aFair}\\text{ €}$ ist $E(X) = ${cfg.einsatz}\\text{ €}$. Erhöht man den Einsatz um $${cfg.inc}\\text{ €}$, beträgt der erwartete Verlust pro Spiel genau $${cfg.inc}\\text{ €}$. Da $${cfg.inc} ${cfg.allowed ? '\\le' : '>'} ${cfg.limit}$, lautet die Antwort: <strong>${cfg.allowed ? 'Ja, das ist zulässig.' : 'Nein, die Grenze wird überschritten.'}</strong></p>
                     `
                 };
             },
@@ -1484,20 +1607,26 @@
             // -----------------------------------------------------------------
             2: (diff) => {
                 if (diff === 'einfach') {
-                    const pA = pick([2, 3, 4]); // Zehntel
+                    const pA = pick([2, 3, 4, 6, 7]);
                     const pNA = 10 - pA;
-                    const pB_A = pick([3, 5, 7]);
+                    const pB_A = pick([2, 3, 5, 7, 8]);
                     const pNB_A = 10 - pB_A;
-                    const pB_NA = pick([2, 4, 6]);
+                    const pB_NA = pick([2, 4, 6, 8]);
                     const pNB_NA = 10 - pB_NA;
+                    const lbl = pickFresh('t2_e_lbl', [
+                        { a1: 'A', a2: 'Ā', b1: 'B', b2: 'B̄' },
+                        { a1: 'M', a2: 'M̄', b1: 'T', b2: 'T̄' },
+                        { a1: 'K', a2: 'K̄', b1: 'P', b2: 'P̄' },
+                        { a1: 'R', a2: 'R̄', b1: 'G', b2: 'Ḡ' }
+                    ]);
 
                     const numAB = pA * pB_A;
                     const numB = pA * pB_A + pNA * pB_NA;
 
                     const svg = createTreeSVG({
-                        a1: 'A', a2: 'Ā',
+                        a1: lbl.a1, a2: lbl.a2,
                         pA1: `0,${pA}`, pA2: `?`,
-                        b1: 'B', b2: 'B̄',
+                        b1: lbl.b1, b2: lbl.b2,
                         pB1_A1: `0,${pB_A}`, pB2_A1: `0,${pNB_A}`,
                         pB1_A2: `0,${pB_NA}`, pB2_A2: `?`
                     });
@@ -1514,34 +1643,41 @@
                             ${svg}
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5">
                                 <li>Ergänze die beiden fehlenden Wahrscheinlichkeiten (mit $?$ markiert).</li>
-                                <li>Berechne $P(A \\cap B)$ mithilfe der 1. Pfadregel.</li>
-                                <li>Berechne die Gesamtwahrscheinlichkeit $P(B)$ mithilfe der 2. Pfadregel.</li>
+                                <li>Berechne $P(${lbl.a1} \\cap ${lbl.b1})$ mithilfe der 1. Pfadregel.</li>
+                                <li>Berechne die Gesamtwahrscheinlichkeit $P(${lbl.b1})$ mithilfe der 2. Pfadregel.</li>
                             </ol>
                         `,
                         solution: `
                             <p><strong>a) Fehlende Äste:</strong></p>
-                            <p>$P(\\bar{A}) = 1 - 0{,}${pA} = 0{,}${pNA}$ und $P_{\\bar{A}}(\\bar{B}) = 1 - 0{,}${pB_NA} = 0{,}${pNB_NA}$.</p>
+                            <p>$P(\\bar{${lbl.a1}}) = 1 - 0{,}${pA} = 0{,}${pNA}$ und $P_{\\bar{${lbl.a1}}}(\\bar{${lbl.b1}}) = 1 - 0{,}${pB_NA} = 0{,}${pNB_NA}$.</p>
                             <p><strong>b) 1. Pfadregel:</strong></p>
-                            <p>$$P(A \\cap B) = 0{,}${pA} \\cdot 0{,}${pB_A} = ${fmtDE(numAB / 100, 2)}$$</p>
+                            <p>$$P(${lbl.a1} \\cap ${lbl.b1}) = 0{,}${pA} \\cdot 0{,}${pB_A} = ${fmtDE(numAB / 100, 2)}$$</p>
                             <p><strong>c) 2. Pfadregel:</strong></p>
-                            <p>$$P(B) = P(A \\cap B) + P(\\bar{A} \\cap B) = 0{,}${pA} \\cdot 0{,}${pB_A} + 0{,}${pNA} \\cdot 0{,}${pB_NA} = ${fmtDE(numAB / 100, 2)} + ${fmtDE((pNA * pB_NA) / 100, 2)} = ${fmtDE(numB / 100, 2)}$$</p>
+                            <p>$$P(${lbl.b1}) = P(${lbl.a1} \\cap ${lbl.b1}) + P(\\bar{${lbl.a1}} \\cap ${lbl.b1}) = 0{,}${pA} \\cdot 0{,}${pB_A} + 0{,}${pNA} \\cdot 0{,}${pB_NA} = ${fmtDE(numAB / 100, 2)} + ${fmtDE((pNA * pB_NA) / 100, 2)} = ${fmtDE(numB / 100, 2)}$$</p>
                         `
                     };
                 }
 
                 if (diff === 'mittel') {
-                    // Urne ohne Zurücklegen: r rote, b blaue Kugeln (Gesamt 5 oder 6)
-                    const r = pick([3, 4]);
-                    const b = 2;
+                    const cfg = pickFresh('t2_m', [
+                        { r: 3, b: 2, c1: 'rote', c2: 'blaue', l1: 'R', l2: 'B' },
+                        { r: 4, b: 2, c1: 'rote', c2: 'blaue', l1: 'R', l2: 'B' },
+                        { r: 3, b: 3, c1: 'grüne', c2: 'gelbe', l1: 'G', l2: 'Y' },
+                        { r: 5, b: 2, c1: 'schwarze', c2: 'weiße', l1: 'S', l2: 'W' },
+                        { r: 4, b: 3, c1: 'blaue', c2: 'grüne', l1: 'B', l2: 'G' },
+                        { r: 5, b: 3, c1: 'goldene', c2: 'silberne', l1: 'G', l2: 'S' },
+                        { r: 2, b: 4, c1: 'rote', c2: 'weiße', l1: 'R', l2: 'W' }
+                    ]);
+                    const { r, b, c1, c2, l1, l2 } = cfg;
                     const tot = r + b;
                     const den = tot * (tot - 1);
                     const pRR = r * (r - 1);
-                    const pDiff = r * b + b * r;
+                    const pDiff = 2 * r * b;
 
                     const svg = createTreeSVG({
-                        a1: 'R', a2: 'B',
+                        a1: l1, a2: l2,
                         pA1: `${r}/${tot}`, pA2: `${b}/${tot}`,
-                        b1: 'R', b2: 'B',
+                        b1: l1, b2: l2,
                         pB1_A1: `${r - 1}/${tot - 1}`, pB2_A1: `${b}/${tot - 1}`,
                         pB1_A2: `${r}/${tot - 1}`, pB2_A2: `${b - 1}/${tot - 1}`
                     });
@@ -1554,37 +1690,43 @@
                         points: 9,
                         formulas: ['baumdiagramm'],
                         prompt: `
-                            <p>In einer Urne liegen ${r} rote ($R$) und ${b} blaue ($B$) Kugeln. Es werden nacheinander zwei Kugeln <strong>ohne Zurücklegen</strong> gezogen.</p>
+                            <p>In einer Urne liegen ${r} ${c1} ($${l1}$) und ${b} ${c2} ($${l2}$) Kugeln. Es werden nacheinander zwei Kugeln <strong>ohne Zurücklegen</strong> gezogen.</p>
                             ${svg}
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5">
-                                <li>Berechne die Wahrscheinlichkeit für das Ereignis $E_1$: "Beide Kugeln sind rot."</li>
+                                <li>Berechne die Wahrscheinlichkeit für das Ereignis $E_1$: "Beide Kugeln sind ${c1.replace(/e$/, '')}."</li>
                                 <li>Berechne die Wahrscheinlichkeit für $E_2$: "Die beiden Kugeln haben verschiedene Farben."</li>
-                                <li>Berechne $E_3$: "Mindestens eine Kugel ist rot" (am einfachsten über das Gegenereignis).</li>
+                                <li>Berechne $E_3$: "Mindestens eine Kugel hat die Farbe $${l1}$" (am einfachsten über das Gegenereignis).</li>
                             </ol>
                         `,
                         solution: `
-                            <p><strong>a) Beide rot:</strong></p>
+                            <p><strong>a) Beide $${l1}$:</strong></p>
                             <p>$$P(E_1) = \\frac{${r}}{${tot}} \\cdot \\frac{${r - 1}}{${tot - 1}} = \\frac{${pRR}}{${den}} = ${fracLatex(pRR, den)}$$</p>
-                            <p><strong>b) Verschiedene Farben (RB oder BR):</strong></p>
+                            <p><strong>b) Verschiedene Farben (${l1}${l2} oder ${l2}${l1}):</strong></p>
                             <p>$$P(E_2) = \\frac{${r}}{${tot}} \\cdot \\frac{${b}}{${tot - 1}} + \\frac{${b}}{${tot}} \\cdot \\frac{${r}}{${tot - 1}} = \\frac{${pDiff}}{${den}} = ${fracLatex(pDiff, den)}$$</p>
-                            <p><strong>c) Mindestens eine rot (Gegenereignis: BB):</strong></p>
-                            <p>$$P(E_3) = 1 - P(B, B) = 1 - \\frac{${b}}{${tot}} \\cdot \\frac{${b - 1}}{${tot - 1}} = 1 - ${fracLatex(b * (b - 1), den)} = ${fracLatex(den - b * (b - 1), den)}$$</p>
+                            <p><strong>c) Mindestens eine $${l1}$ (Gegenereignis: ${l2}${l2}):</strong></p>
+                            <p>$$P(E_3) = 1 - P(${l2}, ${l2}) = 1 - \\frac{${b}}{${tot}} \\cdot \\frac{${b - 1}}{${tot - 1}} = 1 - ${fracLatex(b * (b - 1), den)} = ${fracLatex(den - b * (b - 1), den)}$$</p>
                         `
                     };
                 }
 
-                // Schwer (LK, ohne TR): Rückwärts-Wahrscheinlichkeit / unbekannter Ast x
-                const pA = 3; // 3/5
-                const pNA = 2; // 2/5
-                const pB_A = 1; // 1/3 -> P(A n B) = 3/5 * 1/3 = 1/5 = 2/10
-                const xNum = pick([1, 3]); // P_NA(B) = xNum/4 -> P(NA n B) = 2/5 * xNum/4 = xNum/10
-                const totalNum = 2 + xNum; // total P(B) = (2 + xNum)/10
+                // Schwer (LK, ohne TR): Parameter x im Baumdiagramm & Umkehrwahrscheinlichkeit
+                const cfg = pickFresh('t2_s', [
+                    { pA: [3, 5], pBA: [1, 3], x: [1, 4], pB: [3, 10], pAB: [1, 5], pB_A_inv: [2, 3] },
+                    { pA: [3, 5], pBA: [1, 3], x: [3, 4], pB: [1, 2], pAB: [1, 5], pB_A_inv: [2, 5] },
+                    { pA: [1, 2], pBA: [2, 3], x: [1, 3], pB: [1, 2], pAB: [1, 3], pB_A_inv: [2, 3] },
+                    { pA: [2, 3], pBA: [1, 4], x: [1, 2], pB: [1, 3], pAB: [1, 6], pB_A_inv: [1, 2] },
+                    { pA: [1, 4], pBA: [2, 3], x: [1, 3], pB: [5, 12], pAB: [1, 6], pB_A_inv: [2, 5] },
+                    { pA: [2, 5], pBA: [1, 2], x: [1, 3], pB: [2, 5], pAB: [1, 5], pB_A_inv: [1, 2] }
+                ]);
+                const pNA = [cfg.pA[1] - cfg.pA[0], cfg.pA[1]];
+                const pNBA = [cfg.pBA[1] - cfg.pBA[0], cfg.pBA[1]];
+                const indep = (cfg.pBA[0] * cfg.pB[1] === cfg.pB[0] * cfg.pBA[1]);
 
                 const svg = createTreeSVG({
                     a1: 'A', a2: 'Ā',
-                    pA1: '3/5', pA2: '2/5',
+                    pA1: `${cfg.pA[0]}/${cfg.pA[1]}`, pA2: `${pNA[0]}/${pNA[1]}`,
                     b1: 'B', b2: 'B̄',
-                    pB1_A1: '1/3', pB2_A1: '2/3',
+                    pB1_A1: `${cfg.pBA[0]}/${cfg.pBA[1]}`, pB2_A1: `${pNBA[0]}/${pNBA[1]}`,
                     pB1_A2: 'x', pB2_A2: '1 - x'
                 });
 
@@ -1599,19 +1741,19 @@
                         <p>Betrachte das folgende Baumdiagramm mit unbekannter Wahrscheinlichkeit $x \\in [0; 1]$:</p>
                         ${svg}
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5">
-                            <li>Bestimme $x$ so, dass insgesamt $P(B) = ${fracLatex(totalNum, 10)}$ gilt.</li>
+                            <li>Bestimme $x$ so, dass insgesamt $P(B) = ${fracLatex(cfg.pB[0], cfg.pB[1])}$ gilt.</li>
                             <li>Untersuche für das berechnete $x$, ob die Ereignisse $A$ und $B$ stochastisch unabhängig sind.</li>
                             <li>Berechne die umgekehrte bedingte Wahrscheinlichkeit $P_B(A)$ als vollständig gekürzten Bruch.</li>
                         </ol>
                     `,
                     solution: `
                         <p><strong>a) Parameter $x$ berechnen:</strong></p>
-                        <p>$P(B) = \\frac{3}{5} \\cdot \\frac{1}{3} + \\frac{2}{5} \\cdot x = \\frac{1}{5} + \\frac{2}{5}x = ${fracLatex(totalNum, 10)}$.</p>
-                        <p>Daraus folgt $\\frac{2}{5}x = ${fracLatex(totalNum - 2, 10)} \\implies x = ${fracLatex(xNum, 4)}$.</p>
+                        <p>$P(B) = ${fracLatex(cfg.pA[0], cfg.pA[1])} \\cdot ${fracLatex(cfg.pBA[0], cfg.pBA[1])} + ${fracLatex(pNA[0], pNA[1])} \\cdot x = ${fracLatex(cfg.pAB[0], cfg.pAB[1])} + ${fracLatex(pNA[0], pNA[1])}x = ${fracLatex(cfg.pB[0], cfg.pB[1])}$.</p>
+                        <p>Auflösen nach $x$ liefert $x = ${fracLatex(cfg.x[0], cfg.x[1])}$.</p>
                         <p><strong>b) Stochastische Unabhängigkeit:</strong></p>
-                        <p>Es gilt $P_A(B) = \\frac{1}{3}$, aber $P(B) = ${fracLatex(totalNum, 10)} \\ne \\frac{1}{3}$. Somit sind $A$ und $B$ <strong>stochastisch abhängig</strong>.</p>
+                        <p>Es gilt $P_A(B) = ${fracLatex(cfg.pBA[0], cfg.pBA[1])}$ und $P(B) = ${fracLatex(cfg.pB[0], cfg.pB[1])}$. Somit sind $A$ und $B$ <strong>${indep ? 'stochastisch unabhängig' : 'stochastisch abhängig'}</strong>.</p>
                         <p><strong>c) Umkehrwahrscheinlichkeit $P_B(A)$:</strong></p>
-                        <p>$$P_B(A) = \\frac{P(A \\cap B)}{P(B)} = \\frac{\\frac{1}{5}}{${fracLatex(totalNum, 10)}} = \\frac{2}{${totalNum}} = ${fracLatex(2, totalNum)}$$</p>
+                        <p>$$P_B(A) = \\frac{P(A \\cap B)}{P(B)} = \\frac{${fracLatex(cfg.pAB[0], cfg.pAB[1])}}{${fracLatex(cfg.pB[0], cfg.pB[1])}} = ${fracLatex(cfg.pB_A_inv[0], cfg.pB_A_inv[1])}$$</p>
                     `
                 };
             },
@@ -1621,76 +1763,126 @@
             // -----------------------------------------------------------------
             5: (diff) => {
                 if (diff === 'einfach') {
-                    const n = 4;
-                    const k = pick([2, 3]);
+                    const cfg = pickFresh('t5_e', [
+                        { n: 4, k: 2, ctx: 'Eine faire Münze ($p = \\frac{1}{2}$ für "Kopf") wird $n = 4$-mal geworfen.', hit: 'Köpfe' },
+                        { n: 4, k: 3, ctx: 'Eine faire Münze ($p = \\frac{1}{2}$ für "Zahl") wird $n = 4$-mal geworfen.', hit: 'Zahlen' },
+                        { n: 3, k: 2, ctx: 'Bei einem Quiz mit 3 Richtig/Falsch-Fragen wird rein zufällig geraten ($p = \\frac{1}{2}$).', hit: 'richtige Antworten' },
+                        { n: 5, k: 2, ctx: 'Eine faire Münze ($p = \\frac{1}{2}$ für "Kopf") wird $n = 5$-mal geworfen.', hit: 'Köpfe' },
+                        { n: 5, k: 3, ctx: 'Ein Roboter wählt an $n = 5$ Kreuzungen zufällig links oder rechts ($p = \\frac{1}{2}$ für "links").', hit: 'Linksabbiegungen' },
+                        { n: 4, k: 1, ctx: 'Bei 4 unabhängigen Richtig/Falsch-Fragen wird geraten ($p = \\frac{1}{2}$).', hit: 'richtige Antworten' }
+                    ]);
+                    const { n, k, ctx, hit } = cfg;
                     const coeff = nCr(n, k);
-                    const den = 16;
+                    const den = Math.pow(2, n);
                     return {
                         num: 5,
                         part: 'A',
-                        title: 'Kleine Bernoulli-Kette (Münzwurf, ohne TR)',
+                        title: 'Kleine Bernoulli-Kette mit p = 1/2 (ohne TR)',
                         category: 'Stochastik',
                         points: 8,
                         formulas: ['bernoulli_klein'],
                         prompt: `
-                            <p>Eine faire Münze ($p = \\frac{1}{2}$ für "Kopf") wird $n = ${n}$-mal geworfen. Die Zufallsgröße $X$ zählt die Anzahl der geworfenen Köpfe.</p>
+                            <p>${ctx} Die Zufallsgröße $X$ zählt die Anzahl der ${hit}.</p>
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
                                 <li>Berechne den Binomialkoeffizienten $\\binom{${n}}{${k}}$ und erkläre kurz seine Bedeutung für das Baumdiagramm.</li>
                                 <li>Berechne $P(X = ${k})$ als vollständig gekürzten Bruch.</li>
-                                <li>Berechne die Wahrscheinlichkeit für "mindestens ein Kopf", also $P(X \\ge 1)$.</li>
+                                <li>Berechne die Wahrscheinlichkeit für "mindestens ein Treffer", also $P(X \\ge 1)$.</li>
                             </ol>
                         `,
                         solution: `
                             <p><strong>a) Binomialkoeffizient:</strong></p>
-                            <p>$\\binom{${n}}{${k}} = \\frac{${n}!}{${k}! \\cdot ${n - k}!} = ${coeff}$. Es gibt genau ${coeff} Pfade im Baumdiagramm mit genau ${k} Köpfen.</p>
-                            <p><strong>b) Genau ${k} Köpfe:</strong></p>
+                            <p>$\\binom{${n}}{${k}} = \\frac{${n}!}{${k}! \\cdot ${n - k}!} = ${coeff}$. Es gibt genau ${coeff} Pfade im Baumdiagramm mit genau ${k} Treffern.</p>
+                            <p><strong>b) Genau ${k} Treffer:</strong></p>
                             <p>$$P(X = ${k}) = ${coeff} \\cdot \\left(\\frac{1}{2}\\right)^{${k}} \\cdot \\left(\\frac{1}{2}\\right)^{${n - k}} = \\frac{${coeff}}{${den}} = ${fracLatex(coeff, den)}$$</p>
-                            <p><strong>c) Mindestens ein Kopf:</strong></p>
-                            <p>$$P(X \\ge 1) = 1 - P(X = 0) = 1 - \\left(\\frac{1}{2}\\right)^4 = 1 - \\frac{1}{16} = \\frac{15}{16}$$</p>
+                            <p><strong>c) Mindestens ein Treffer:</strong></p>
+                            <p>$$P(X \\ge 1) = 1 - P(X = 0) = 1 - \\left(\\frac{1}{2}\\right)^{${n}} = 1 - \\frac{1}{${den}} = \\frac{${den - 1}}{${den}}$$</p>
                         `
                     };
                 }
 
                 if (diff === 'mittel') {
-                    const n = 4;
-                    const pNum = 1, pDen = 3; // p = 1/3, q = 2/3
-                    const qNum = 2;
-                    const denN = Math.pow(pDen, n); // 81
-                    const num2 = nCr(4, 2) * Math.pow(pNum, 2) * Math.pow(qNum, 2); // 6 * 1 * 4 = 24
-                    const num0 = Math.pow(qNum, 4); // 16
-                    const num1 = nCr(4, 1) * pNum * Math.pow(qNum, 3); // 4 * 1 * 8 = 32
-                    const numGe2 = denN - num0 - num1; // 81 - 48 = 33
+                    const cfg = pickFresh('t5_m', [
+                        { n: 4, pN: 1, pD: 3, k: 2, ctx: 'Ein Glücksrad hat drei gleich große Sektoren, von denen genau einer rot ist ($p = \\frac{1}{3}$). Es wird $n = 4$-mal gedreht.' },
+                        { n: 3, pN: 1, pD: 3, k: 2, ctx: 'Ein Glücksrad hat drei gleich große Sektoren, von denen genau einer rot ist ($p = \\frac{1}{3}$). Es wird $n = 3$-mal gedreht.' },
+                        { n: 3, pN: 1, pD: 4, k: 2, ctx: 'Bei einem Multiple-Choice-Test mit 4 Antwortmöglichkeiten ($p = \\frac{1}{4}$) werden $n = 3$ Fragen zufällig geraten.' },
+                        { n: 3, pN: 2, pD: 5, k: 2, ctx: 'Ein Basketballspieler trifft Freiwürfe mit konstanter Wahrscheinlichkeit $p = \\frac{2}{5}$. Er wirft $n = 3$-mal.' },
+                        { n: 3, pN: 1, pD: 5, k: 1, ctx: 'Ein Glücksrad hat fünf gleich große Sektoren, genau einer ist ein Treffer ($p = \\frac{1}{5}$). Es wird $n = 3$-mal gedreht.' },
+                        { n: 4, pN: 2, pD: 3, k: 3, ctx: 'Ein Spieler trifft die Torwand mit $p = \\frac{2}{3}$. Er hat $n = 4$ unabhängige Versuche.' }
+                    ]);
+                    const { n, pN, pD, k, ctx } = cfg;
+                    const qN = pD - pN;
+                    const denN = Math.pow(pD, n);
+                    const numK = nCr(n, k) * Math.pow(pN, k) * Math.pow(qN, n - k);
+                    const num0 = Math.pow(qN, n);
+                    const num1 = n * pN * Math.pow(qN, n - 1);
+                    const numGe2 = denN - num0 - num1;
+
                     return {
                         num: 5,
                         part: 'A',
-                        title: 'Kleine Bernoulli-Kette mit p = 1/3 (ohne TR)',
+                        title: `Kleine Bernoulli-Kette mit p = ${pN}/${pD} (ohne TR)`,
                         category: 'Stochastik',
                         points: 10,
                         formulas: ['bernoulli_klein'],
                         prompt: `
-                            <p>Ein Glücksrad hat drei gleich große Sektoren, von denen genau einer rot ist ($p = \\frac{1}{3}$). Es wird $n = 4$-mal gedreht.</p>
+                            <p>${ctx}</p>
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
-                                <li>Begründe kurz, warum die Anzahl $X$ der roten Treffer binomialverteilt ist.</li>
-                                <li>Berechne $P(X = 2)$ ohne Taschenrechner als gekürzten Bruch.</li>
+                                <li>Begründe kurz, warum die Anzahl $X$ der Treffer binomialverteilt ist.</li>
+                                <li>Berechne $P(X = ${k})$ ohne Taschenrechner als gekürzten Bruch.</li>
                                 <li>Berechne $P(X \\ge 2)$ mithilfe des Gegenereignisses $P(X \\le 1)$.</li>
                             </ol>
                         `,
                         solution: `
                             <p><strong>a) Bernoulli-Kette:</strong></p>
-                            <p>Jeder Dreh hat genau zwei Ausgänge (rot / nicht rot) und die Trefferwahrscheinlichkeit $p = \\frac{1}{3}$ bleibt bei allen 4 unabhängigen Drehungen konstant.</p>
-                            <p><strong>b) Genau 2 Treffer:</strong></p>
-                            <p>$$P(X = 2) = \\binom{4}{2} \\cdot \\left(\\frac{1}{3}\\right)^2 \\cdot \\left(\\frac{2}{3}\\right)^2 = 6 \\cdot \\frac{1}{9} \\cdot \\frac{4}{9} = \\frac{${num2}}{${denN}} = ${fracLatex(num2, denN)}$$</p>
+                            <p>Jeder Versuch hat genau zwei Ausgänge (Treffer / Niete) und die Trefferwahrscheinlichkeit $p = \\frac{${pN}}{${pD}}$ bleibt bei allen ${n} unabhängigen Versuchen konstant.</p>
+                            <p><strong>b) Genau ${k} Treffer:</strong></p>
+                            <p>$$P(X = ${k}) = \\binom{${n}}{${k}} \\cdot \\left(\\frac{${pN}}{${pD}}\\right)^{${k}} \\cdot \\left(\\frac{${qN}}{${pD}}\\right)^{${n - k}} = \\frac{${numK}}{${denN}} = ${fracLatex(numK, denN)}$$</p>
                             <p><strong>c) Mindestens 2 Treffer:</strong></p>
-                            <p>$P(X = 0) = \\left(\\frac{2}{3}\\right)^4 = \\frac{${num0}}{${denN}}$ und $P(X = 1) = 4 \\cdot \\frac{1}{3} \\cdot \\left(\\frac{2}{3}\\right)^3 = \\frac{${num1}}{${denN}}$.</p>
-                            <p>$$P(X \\ge 2) = 1 - \\left(\\frac{${num0}}{${denN}} + \\frac{${num1}}{${denN}}\\right) = 1 - \\frac{${num0 + num1}}{${denN}} = \\frac{${numGe2}}{${denN}} = ${fracLatex(numGe2, denN)}$$</p>
+                            <p>$P(X = 0) = \\left(\\frac{${qN}}{${pD}}\\right)^{${n}} = \\frac{${num0}}{${denN}}$ und $P(X = 1) = ${n} \\cdot \\frac{${pN}}{${pD}} \\cdot \\left(\\frac{${qN}}{${pD}}\\right)^{${n - 1}} = \\frac{${num1}}{${denN}}$.</p>
+                            <p>$$P(X \\ge 2) = 1 - \\frac{${num0 + num1}}{${denN}} = \\frac{${numGe2}}{${denN}} = ${fracLatex(numGe2, denN)}$$</p>
                         `
                     };
                 }
 
-                // Schwer (LK, ohne TR): Term deuten + Vergleich + Berechnung
-                const n = 5;
-                const pDen = 4; // p = 1/4, q = 3/4
-                const den3 = 64; // für n=3
+                // Schwer (LK, ohne TR): Term deuten + Berechnung + Identität
+                const cfg = pickFresh('t5_s', [
+                    {
+                        ctx: 'Bei einem Multiple-Choice-Test mit 4 Antwortmöglichkeiten pro Frage rät ein Schüler rein zufällig ($p = \\frac{1}{4}$).',
+                        term: '1 - \\left(\\frac{3}{4}\\right)^5 - 5 \\cdot \\frac{1}{4} \\cdot \\left(\\frac{3}{4}\\right)^4',
+                        meaning: 'P(X \\ge 2): "Der Schüler rät mindestens 2 der 5 Fragen richtig."',
+                        n2: 3, k2: 2, pN: 1, pD: 4,
+                        idPrompt: 'Zeige allgemein ohne Taschenrechner, dass $\\binom{n}{1} = \\binom{n}{n-1}$ gilt, und deute dies am Zufallsexperiment.',
+                        idSol: '$\\binom{n}{1} = \\frac{n!}{1!(n-1)!} = n$ und $\\binom{n}{n-1} = \\frac{n!}{(n-1)!1!} = n$. Genau 1 Treffer zu wählen entspricht genauso vielen Möglichkeiten wie genau 1 Niete ($n-1$ Treffer) zu wählen.'
+                    },
+                    {
+                        ctx: 'Ein Bogenschütze trifft die Mitte mit konstanter Wahrscheinlichkeit $p = \\frac{1}{3}$.',
+                        term: '1 - \\left(\\frac{2}{3}\\right)^6',
+                        meaning: 'P(X \\ge 1): "Der Schütze trifft bei 6 Schüssen mindestens einmal die Mitte."',
+                        n2: 4, k2: 3, pN: 1, pD: 3,
+                        idPrompt: 'Zeige allgemein ohne Taschenrechner, dass $\\binom{n}{2} = \\frac{n(n-1)}{2}$ gilt.',
+                        idSol: '$\\binom{n}{2} = \\frac{n!}{2!(n-2)!} = \\frac{n \\cdot (n-1) \\cdot (n-2)!}{2 \\cdot (n-2)!} = \\frac{n(n-1)}{2}$.'
+                    },
+                    {
+                        ctx: 'In einer Produktion ist jedes 5. Bauteil zweiter Wahl ($p = \\frac{1}{5}$).',
+                        term: '\\left(\\frac{4}{5}\\right)^4 + 4 \\cdot \\frac{1}{5} \\cdot \\left(\\frac{4}{5}\\right)^3',
+                        meaning: 'P(X \\le 1): "Unter 4 geprüften Bauteilen ist höchstens eines zweiter Wahl."',
+                        n2: 3, k2: 2, pN: 1, pD: 5,
+                        idPrompt: 'Zeige allgemein ohne Taschenrechner, dass $\\binom{n}{0} + \\binom{n}{1} = n + 1$ gilt.',
+                        idSol: '$\\binom{n}{0} = 1$ (genau ein Pfad mit 0 Treffern) und $\\binom{n}{1} = n$ ($n$ Pfade mit 1 Treffer), zusammen $n + 1$.'
+                    },
+                    {
+                        ctx: 'Ein Spieler gewinnt eine Einzelpartie mit Wahrscheinlichkeit $p = \\frac{2}{3}$.',
+                        term: '1 - \\left(\\frac{2}{3}\\right)^5',
+                        meaning: 'P(X \\le 4): "Der Spieler gewinnt bei 5 Partien nicht alle (also höchstens 4 Partien)."',
+                        n2: 3, k2: 2, pN: 2, pD: 3,
+                        idPrompt: 'Zeige allgemein, dass $\\binom{n}{2} = \\binom{n}{n-2}$ gilt, und erkläre die Symmetrie.',
+                        idSol: '$\\binom{n}{n-2} = \\frac{n!}{(n-2)! \\cdot (n-(n-2))!} = \\frac{n!}{(n-2)! \\cdot 2!} = \\binom{n}{2}$. Aus $n$ Versuchen 2 Treffer auszuwählen ist äquivalent dazu, 2 Nieten auszuwählen.'
+                    }
+                ]);
+                const qN = cfg.pD - cfg.pN;
+                const numB = nCr(cfg.n2, cfg.k2) * Math.pow(cfg.pN, cfg.k2) * Math.pow(qN, cfg.n2 - cfg.k2);
+                const denB = Math.pow(cfg.pD, cfg.n2);
+
                 return {
                     num: 5,
                     part: 'A',
@@ -1699,21 +1891,20 @@
                     points: 11,
                     formulas: ['bernoulli_klein'],
                     prompt: `
-                        <p>Bei einem Multiple-Choice-Test mit 4 Antwortmöglichkeiten pro Frage (genau eine richtig) rät ein Schüler rein zufällig ($p = \\frac{1}{4}$).</p>
+                        <p>${cfg.ctx}</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
-                            <li>Gib ein Ereignis im Sachzusammenhang an, dessen Wahrscheinlichkeit bei $n = ${n}$ Fragen durch den Term $1 - \\left(\\frac{3}{4}\\right)^5 - 5 \\cdot \\frac{1}{4} \\cdot \\left(\\frac{3}{4}\\right)^4$ berechnet wird.</li>
-                            <li>Berechne für $n = 3$ Fragen die Wahrscheinlichkeit, <strong>genau 2 Fragen</strong> richtig zu raten, als gekürzten Bruch.</li>
-                            <li>Zeige allgemein ohne Taschenrechner, dass $\\binom{n}{1} = \\binom{n}{n-1}$ gilt, und deute dies am Zufallsexperiment.</li>
+                            <li>Gib ein Ereignis im Sachzusammenhang an, dessen Wahrscheinlichkeit durch den Term $${cfg.term}$ berechnet wird.</li>
+                            <li>Berechne für $n = ${cfg.n2}$ Versuche die Wahrscheinlichkeit für <strong>genau ${cfg.k2} Treffer</strong> als gekürzten Bruch.</li>
+                            <li>${cfg.idPrompt}</li>
                         </ol>
                     `,
                     solution: `
                         <p><strong>a) Bedeutung des Terms:</strong></p>
-                        <p>Abgezogen werden $P(X = 0)$ und $P(X = 1)$. Der Term beschreibt somit $P(X \\ge 2)$: <em>"Der Schüler rät mindestens 2 der 5 Fragen richtig."</em></p>
-                        <p><strong>b) Genau 2 richtige bei $n = 3$:</strong></p>
-                        <p>$$P(X = 2) = \\binom{3}{2} \\cdot \\left(\\frac{1}{4}\\right)^2 \\cdot \\left(\\frac{3}{4}\\right)^1 = 3 \\cdot \\frac{1}{16} \\cdot \\frac{3}{4} = \\frac{9}{${den3}}$$</p>
-                        <p><strong>c) Symmetrie des Binomialkoeffizienten:</strong></p>
-                        <p>$$\\binom{n}{1} = \\frac{n!}{1! \\cdot (n-1)!} = n \\quad \\text{und} \\quad \\binom{n}{n-1} = \\frac{n!}{(n-1)! \\cdot 1!} = n$$</p>
-                        <p>Deutung: Genau 1 richtige Antwort zu wählen entspricht genauso vielen Möglichkeiten wie genau 1 falsche Antwort (also $n-1$ richtige) zu wählen.</p>
+                        <p>Der Term beschreibt $${cfg.meaning}$.</p>
+                        <p><strong>b) Genau ${cfg.k2} Treffer bei $n = ${cfg.n2}$:</strong></p>
+                        <p>$$P(X = ${cfg.k2}) = \\binom{${cfg.n2}}{${cfg.k2}} \\cdot \\left(\\frac{${cfg.pN}}{${cfg.pD}}\\right)^{${cfg.k2}} \\cdot \\left(\\frac{${qN}}{${cfg.pD}}\\right)^{${cfg.n2 - cfg.k2}} = \\frac{${numB}}{${denB}} = ${fracLatex(numB, denB)}$$</p>
+                        <p><strong>c) Nachweis:</strong></p>
+                        <p>${cfg.idSol}</p>
                     `
                 };
             },
@@ -1723,7 +1914,23 @@
             // -----------------------------------------------------------------
             6: (diff) => {
                 if (diff === 'einfach') {
-                    // Parabel f(x) = -x^2 + 4x, Gerade durch A(0|0) und B(3|3) -> g(x) = x
+                    const cfg = pickFresh('t6_e', [
+                        { a: 1, xH: 2, xB: 3, ctx: 'die Zuflussrate von Wasser in Litern pro Minute ($t$ in min)', unit: 'Liter', time: 'Minuten' },
+                        { a: 1, xH: 3, xB: 4, ctx: 'die Datenübertragungsrate in MB/s ($t$ in Sekunden)', unit: 'MB', time: 'Sekunden' },
+                        { a: 0.5, xH: 4, xB: 6, ctx: 'die Besucher-Zustromrate in Personen pro Stunde ($t$ in Stunden)', unit: 'Personen', time: 'Stunden' },
+                        { a: 2, xH: 2, xB: 3, ctx: 'die Förderleistung einer Pumpe in $\\text{m}^3/\\text{h}$ ($t$ in Stunden)', unit: '$\\text{m}^3$', time: 'Stunden' },
+                        { a: 0.5, xH: 2, xB: 3, ctx: 'die Einspeiseleistung eines Balkonkraftwerks in kW ($t$ in Stunden)', unit: 'kWh', time: 'Stunden' }
+                    ]);
+                    const { a, xH, xB, ctx, unit, time } = cfg;
+                    const bCoef = 2 * a * xH;
+                    const yH = a * xH * xH;
+                    const yB = -a * xB * xB + bCoef * xB;
+                    const m = yB / xB;
+                    const xNull = 2 * xH;
+                    const uOpt = (4 * xH) / 3;
+                    const aMax = uOpt * (-a * uOpt * uOpt + bCoef * uOpt);
+                    const intVal = (4 * a * Math.pow(xH, 3)) / 3;
+
                     return {
                         num: 6,
                         part: 'B',
@@ -1732,36 +1939,50 @@
                         points: 16,
                         formulas: ['rekonstruktion', 'gerade_zwei_punkte', 'optimierung', 'schnittpunkte', 'integral_interpretieren'],
                         prompt: `
-                            <p>Eine nach unten geöffnete Parabel 2. Grades $f(x) = ax^2 + bx + c$ verläuft durch den Ursprung $O(0 \\mid 0)$ und besitzt ihren Hochpunkt bei $H(2 \\mid 4)$.</p>
+                            <p>Eine nach unten geöffnete Parabel 2. Grades $f(x) = ax^2 + bx + c$ verläuft durch den Ursprung $O(0 \\mid 0)$ und besitzt ihren Hochpunkt bei $H(${xH} \\mid ${fmtDE(yH, 2)})$.</p>
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
-                                <li>Rekonstruiere die Funktionsgleichung von $f$ (Kontrollergebnis: $f(x) = -x^2 + 4x$).</li>
-                                <li>Stelle die Gleichung der Geraden $g$ durch die Punkte $A(0 \\mid 0)$ und $B(3 \\mid 3)$ auf.</li>
+                                <li>Rekonstruiere die Funktionsgleichung von $f$ (Kontrollergebnis: $f(x) = -${a === 1 ? '' : fmtDE(a, 2)}x^2 + ${fmtDE(bCoef, 2)}x$).</li>
+                                <li>Stelle die Gleichung der Geraden $g$ durch die Punkte $O(0 \\mid 0)$ und $B(${xB} \\mid ${fmtDE(yB, 2)})$ auf.</li>
                                 <li>Berechne alle Schnittpunkte der Graphen von $f$ und $g$.</li>
-                                <li>Im 1. Quadranten wird unter dem Graphen von $f$ ein achsenparalleles Rechteck mit den Eckpunkten $(0|0)$, $(u|0)$ und $(u|f(u))$ für $0 < u < 4$ einbeschrieben. Bestimme $u$ so, dass der Flächeninhalt maximal wird.</li>
-                                <li>Angenommen $f(t)$ beschreibt die Zuflussrate von Wasser in Litern pro Minute ($t$ in min). Interpretiere die Aussage $\\int_0^4 f(t)\\,dt = \\frac{32}{3} \\approx 10{,}67$ im Sachzusammenhang.</li>
+                                <li>Im 1. Quadranten wird unter dem Graphen von $f$ ein achsenparalleles Rechteck mit den Eckpunkten $(0|0)$, $(u|0)$ und $(u|f(u))$ für $0 < u < ${xNull}$ einbeschrieben. Bestimme $u$ so, dass der Flächeninhalt maximal wird.</li>
+                                <li>Angenommen $f(t)$ beschreibt ${ctx}. Interpretiere die Aussage $\\int_0^{${xNull}} f(t)\\,dt \\approx ${fmtDE(intVal, 2)}$ im Sachzusammenhang.</li>
                             </ol>
                         `,
                         solution: `
                             <p><strong>a) Rekonstruktion:</strong></p>
-                            <p>$f(0) = 0 \\implies c = 0$. $f(2) = 4 \\implies 4a + 2b = 4$. $f'(2) = 0 \\implies 4a + b = 0 \\implies b = -4a$. Eingesetzt: $-4a = 4 \\implies a = -1, b = 4$. Also $f(x) = -x^2 + 4x$.</p>
+                            <p>$f(0) = 0 \\implies c = 0$. Aus $f(${xH}) = ${fmtDE(yH, 2)}$ und $f'(${xH}) = 0$ folgt $a = -${fmtDE(a, 2)}$ und $b = ${fmtDE(bCoef, 2)}$. Also $f(x) = -${a === 1 ? '' : fmtDE(a, 2)}x^2 + ${fmtDE(bCoef, 2)}x$.</p>
                             <p><strong>b) Gerade $g$:</strong></p>
-                            <p>$m = \\frac{3 - 0}{3 - 0} = 1$, $b = 0 \\implies g(x) = x$.</p>
+                            <p>$m = \\frac{${fmtDE(yB, 2)} - 0}{${xB} - 0} = ${fmtDE(m, 2)}$, $b = 0 \\implies g(x) = ${m === 1 ? '' : fmtDE(m, 2)}x$.</p>
                             <p><strong>c) Schnittpunkte:</strong></p>
-                            <p>$-x^2 + 4x = x \\iff -x^2 + 3x = 0 \\iff x(-x + 3) = 0 \\implies x_1 = 0, \\; x_2 = 3$. Schnittpunkte: $S_1(0 \\mid 0)$ und $S_2(3 \\mid 3)$.</p>
+                            <p>$-${a === 1 ? '' : fmtDE(a, 2)}x^2 + ${fmtDE(bCoef, 2)}x = ${m === 1 ? '' : fmtDE(m, 2)}x \\iff x(-${a === 1 ? '' : fmtDE(a, 2)}x + ${fmtDE(bCoef - m, 2)}) = 0 \\implies x_1 = 0, \\; x_2 = ${xB}$.</p>
+                            <p>Schnittpunkte: $S_1(0 \\mid 0)$ und $S_2(${xB} \\mid ${fmtDE(yB, 2)})$.</p>
                             <p><strong>d) Optimierung:</strong></p>
-                            <p>Zielfunktion: $A(u) = u \\cdot f(u) = -u^3 + 4u^2$. Ableitung: $A'(u) = -3u^2 + 8u = u(-3u + 8) = 0 \\implies u = \\frac{8}{3} \\approx 2{,}67$.</p>
-                            <p>$A''(\\frac{8}{3}) = -6 \\cdot \\frac{8}{3} + 8 = -8 < 0$ (Maximum). Maximalfläche: $A(\\frac{8}{3}) = \\frac{256}{27} \\approx 9{,}48\\text{ FE}$.</p>
+                            <p>Zielfunktion: $A(u) = u \\cdot f(u) = -${a === 1 ? '' : fmtDE(a, 2)}u^3 + ${fmtDE(bCoef, 2)}u^2$. $A'(u) = -${fmtDE(3 * a, 2)}u^2 + ${fmtDE(2 * bCoef, 2)}u = 0 \\implies u = ${fmtDE(uOpt, 2)}$ ($A''(${fmtDE(uOpt, 2)}) < 0$, Maximum).</p>
+                            <p>Maximaler Flächeninhalt: $A(${fmtDE(uOpt, 2)}) \\approx ${fmtDE(aMax, 2)}\\text{ FE}$.</p>
                             <p><strong>e) Integral-Interpretation:</strong></p>
-                            <p>In den ersten 4 Minuten fließen insgesamt rund $10{,}67\\text{ Liter}$ Wasser hinzu.</p>
+                            <p>In den ersten ${xNull} ${time} beträgt die Gesamtmenge bzw. Bestandszunahme rund $${fmtDE(intVal, 2)}$ ${unit}.</p>
                         `
                     };
                 }
 
                 if (diff === 'mittel') {
-                    // f(x) = -0.5x^3 + 1.5x^2 (Ursprung Tiefpunkt, H(2|2)) -> oder punktsymmetrisch f(x) = -0.25x^3 + 3x
-                    // Nehmen wir f(x) = -0.5x^2 + 2x + 2.5? Nein, Grad 3 ist typisch für Mittel!
-                    // f(x) = -0.5x^3 + 3x^2 -> f(0)=0, f'(0)=0, H(4|16)... besser kleiner:
-                    // f(x) = -0.25x^3 + 1.5x^2 -> f(0)=0, f'(0)=0, f(4)=8, f'(4)=0 -> H(4|8), Nullstellen 0 und 6.
+                    const cfg = pickFresh('t6_m', [
+                        { a: 0.25, xH: 4, ctx: 'die Leistung einer Solaranlage in kW ($t$ in Stunden)', unit: 'kW' },
+                        { a: 0.5, xH: 2, ctx: 'die Leistung einer Windkraftanlage in MW ($t$ in Stunden)', unit: 'MW' },
+                        { a: 0.125, xH: 4, ctx: 'die Heizleistung eines Blockheizkraftwerks in kW ($t$ in Stunden)', unit: 'kW' },
+                        { a: 0.25, xH: 2, ctx: 'die Pumpleistung einer Anlage in $\\text{m}^3/\\text{h}$ ($t$ in Stunden)', unit: '$\\text{m}^3/\\text{h}$' }
+                    ]);
+                    const { a, xH, ctx, unit } = cfg;
+                    const bCoef = 1.5 * a * xH;
+                    const yH = 0.5 * a * Math.pow(xH, 3);
+                    const x0 = 1.5 * xH;
+                    const m = yH / xH;
+                    const xMid = xH / 2;
+                    const yMid = m * xMid;
+                    const uOpt = (9 * xH) / 8;
+                    const aMax = 0.5 * uOpt * (-a * Math.pow(uOpt, 3) + bCoef * uOpt * uOpt);
+                    const avgVal = (9 * yH) / 16;
+
                     return {
                         num: 6,
                         part: 'B',
@@ -1770,36 +1991,54 @@
                         points: 18,
                         formulas: ['rekonstruktion', 'gerade_zwei_punkte', 'optimierung', 'schnittpunkte', 'integral_interpretieren'],
                         prompt: `
-                            <p>Eine ganzrationale Funktion 3. Grades $f(x) = ax^3 + bx^2 + cx + d$ hat einen Tiefpunkt im Ursprung $T(0 \\mid 0)$ und einen Hochpunkt bei $H(4 \\mid 8)$.</p>
+                            <p>Eine ganzrationale Funktion 3. Grades $f(x) = ax^3 + bx^2 + cx + d$ hat einen Tiefpunkt im Ursprung $T(0 \\mid 0)$ und einen Hochpunkt bei $H(${xH} \\mid ${fmtDE(yH, 2)})$.</p>
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
-                                <li>Bestimme die Funktionsgleichung von $f$ (Kontrollergebnis: $f(x) = -0{,}25x^3 + 1{,}5x^2$).</li>
-                                <li>Bestimme die Gleichung der Geraden $g$ durch den Ursprung $T(0 \\mid 0)$ und den Hochpunkt $H(4 \\mid 8)$.</li>
+                                <li>Bestimme die Funktionsgleichung von $f$ (Kontrollergebnis: $f(x) = -${fmtDE(a, 3)}x^3 + ${fmtDE(bCoef, 3)}x^2$).</li>
+                                <li>Bestimme die Gleichung der Geraden $g$ durch den Ursprung $T(0 \\mid 0)$ und den Hochpunkt $H(${xH} \\mid ${fmtDE(yH, 2)})$.</li>
                                 <li>Berechne alle Schnittpunkte von $f$ und $g$.</li>
-                                <li>Zwischen $x = 0$ und $x = 6$ wird ein rechtwinkliges Dreieck mit den Eckpunkten $O(0 \\mid 0)$, $P(u \\mid 0)$ und $Q(u \\mid f(u))$ gebildet. Bestimme $u$ für maximalen Flächeninhalt $A(u) = \\frac{1}{2} \\cdot u \\cdot f(u)$.</li>
-                                <li>Im Sachkontext beschreibt $f(t)$ die Leistung einer Solaranlage in kW ($t$ in Stunden). Deute die Gleichung $\\frac{1}{6} \\int_0^6 f(t)\\,dt = 4{,}5$ präzise.</li>
+                                <li>Zwischen $x = 0$ und $x = ${x0}$ wird ein rechtwinkliges Dreieck mit den Eckpunkten $O(0 \\mid 0)$, $P(u \\mid 0)$ und $Q(u \\mid f(u))$ gebildet. Bestimme $u$ für maximalen Flächeninhalt $A(u) = \\frac{1}{2} \\cdot u \\cdot f(u)$.</li>
+                                <li>Im Sachkontext beschreibt $f(t)$ ${ctx}. Deute die Gleichung $\\frac{1}{${x0}} \\int_0^{${x0}} f(t)\\,dt = ${fmtDE(avgVal, 3)}$ präzise.</li>
                             </ol>
                         `,
                         solution: `
                             <p><strong>a) Rekonstruktion:</strong></p>
-                            <p>$f(0) = 0 \\implies d = 0$; $f'(0) = 0 \\implies c = 0$. Bleibt $f(x) = ax^3 + bx^2$.</p>
-                            <p>$f(4) = 8 \\implies 64a + 16b = 8$ und $f'(4) = 0 \\implies 48a + 8b = 0 \\implies b = -6a$.</p>
-                            <p>Eingesetzt: $64a - 96a = 8 \\implies -32a = 8 \\implies a = -0{,}25$ und $b = 1{,}5$.</p>
+                            <p>$f(0) = 0 \\implies d = 0$; $f'(0) = 0 \\implies c = 0$. Aus $f(${xH}) = ${fmtDE(yH, 2)}$ und $f'(${xH}) = 0$ folgt $a = -${fmtDE(a, 3)}$ und $b = ${fmtDE(bCoef, 3)}$.</p>
                             <p><strong>b) Gerade $g$:</strong></p>
-                            <p>$m = \\frac{8 - 0}{4 - 0} = 2 \\implies g(x) = 2x$.</p>
+                            <p>$m = \\frac{${fmtDE(yH, 2)} - 0}{${xH} - 0} = ${fmtDE(m, 2)} \\implies g(x) = ${fmtDE(m, 2)}x$.</p>
                             <p><strong>c) Schnittpunkte:</strong></p>
-                            <p>$-0{,}25x^3 + 1{,}5x^2 = 2x \\iff x(-0{,}25x^2 + 1{,}5x - 2) = 0 \\iff x(x^2 - 6x + 8) = 0$.</p>
-                            <p>Lösungen: $x_1 = 0, \\; x_2 = 2, \\; x_3 = 4 \\implies S_1(0|0), \\; S_2(2|4), \\; S_3(4|8)$.</p>
+                            <p>$f(x) = g(x) \\iff x(-${fmtDE(a, 3)}x^2 + ${fmtDE(bCoef, 3)}x - ${fmtDE(m, 2)}) = 0 \\implies x_1 = 0, \\; x_2 = ${fmtDE(xMid, 2)}, \\; x_3 = ${xH}$.</p>
+                            <p>Schnittpunkte: $S_1(0|0), \\; S_2(${fmtDE(xMid, 2)}|${fmtDE(yMid, 2)}), \\; S_3(${xH}|${fmtDE(yH, 2)})$.</p>
                             <p><strong>d) Optimierung (Dreieck):</strong></p>
-                            <p>$A(u) = \\frac{1}{2} u (-0{,}25u^3 + 1{,}5u^2) = -0{,}125u^4 + 0{,}75u^3$.</p>
-                            <p>$A'(u) = -0{,}5u^3 + 2{,}25u^2 = u^2(-0{,}5u + 2{,}25) = 0 \\implies u = 4{,}5$ ($A''(4{,}5) < 0$, Maximum).</p>
-                            <p>Maximaler Flächeninhalt: $A(4{,}5) \\approx 17{,}09\\text{ FE}$.</p>
+                            <p>$A(u) = \\frac{1}{2} u (-${fmtDE(a, 3)}u^3 + ${fmtDE(bCoef, 3)}u^2)$. Aus $A'(u) = 0$ ergibt sich $u = ${fmtDE(uOpt, 2)}$ ($A''(${fmtDE(uOpt, 2)}) < 0$, Maximum) mit $A_{\\max} \\approx ${fmtDE(aMax, 2)}\\text{ FE}$.</p>
                             <p><strong>e) Integral-Interpretation:</strong></p>
-                            <p>Der Ausdruck ist der Mittelwert auf $[0; 6]$: In den ersten 6 Stunden beträgt die <strong>durchschnittliche Leistung</strong> der Solaranlage $4{,}5\\text{ kW}$.</p>
+                            <p>Der Ausdruck ist der Mittelwert auf $[0; ${x0}]$: In den ersten ${x0} Stunden beträgt der <strong>durchschnittliche Wert</strong> genau $${fmtDE(avgVal, 3)}$ ${unit}.</p>
                         `
                     };
                 }
 
                 // Schwer (LK): Grad 4 achsensymmetrisch + symmetrisches Rechteck
+                const cfg = pickFresh('t6_s', [
+                    { a: 0.25, xH: 2, c: 4 },
+                    { a: 0.5, xH: 2, c: 2 },
+                    { a: 0.25, xH: 2, c: 6 },
+                    { a: 0.5, xH: 1, c: 3 }
+                ]);
+                const { a, xH, c } = cfg;
+                const bCoef = 2 * a * xH * xH;
+                const yH = c + a * Math.pow(xH, 4);
+                const m = (yH - c) / xH;
+                // Schnittpunkte: -a x^4 + b x^2 + c = m x + c -> x(-a x^3 + b x - m) = 0; x = xH ist Wurzel!
+                // (-a x^3 + 2a xH^2 x - a xH^3) / (x - xH) = -a (x^2 + xH x - xH^2) = 0 -> x = xH * (-1 +- sqrt(5))/2
+                const xS2 = (xH * (-1 - Math.sqrt(5))) / 2;
+                const xS3 = (xH * (-1 + Math.sqrt(5))) / 2;
+                // Optimierung: A(u) = 2u(-a u^4 + b u^2 + c) -> A'(u) = -10a u^4 + 6b u^2 + 2c = 0
+                const disc = Math.sqrt(36 * bCoef * bCoef + 80 * a * c);
+                const zOpt = (6 * bCoef + disc) / (20 * a);
+                const uOpt = Math.sqrt(zOpt);
+                const aMax = 2 * uOpt * (-a * Math.pow(uOpt, 4) + bCoef * uOpt * uOpt + c);
+                // Integral von -xH bis xH über (f(t) - c) dt = 2 * [-a/5 xH^5 + b/3 xH^3] = (14/15) * a * xH^5? Wait: -1/5 + 2/3 = 7/15 -> *2 = 14/15 a xH^5!
+                const intVal = (14 / 15) * a * Math.pow(xH, 5);
+
                 return {
                     num: 6,
                     part: 'B',
@@ -1808,28 +2047,25 @@
                     points: 20,
                     formulas: ['rekonstruktion', 'gerade_zwei_punkte', 'optimierung', 'schnittpunkte', 'integral_interpretieren'],
                     prompt: `
-                        <p>Der Graph einer zur $y$-Achse symmetrischen ganzrationalen Funktion 4. Grades $f$ schneidet die $y$-Achse bei $y = 4$ und besitzt im Punkt $H(2 \\mid 8)$ einen Hochpunkt.</p>
+                        <p>Der Graph einer zur $y$-Achse symmetrischen ganzrationalen Funktion 4. Grades $f$ schneidet die $y$-Achse bei $y = ${c}$ und besitzt im Punkt $H(${xH} \\mid ${fmtDE(yH, 2)})$ einen Hochpunkt.</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
-                            <li>Rekonstruiere $f(x)$ (Kontrollergebnis: $f(x) = -0{,}25x^4 + 2x^2 + 4$).</li>
-                            <li>Stelle die Gleichung der Sekante $g$ durch $P(0 \\mid 4)$ und $Q(2 \\mid 8)$ auf und bestimme mithilfe von GeoGebra/GTR alle Schnittpunkte von $f$ und $g$.</li>
+                            <li>Rekonstruiere $f(x)$ (Kontrollergebnis: $f(x) = -${fmtDE(a, 2)}x^4 + ${fmtDE(bCoef, 2)}x^2 + ${c}$).</li>
+                            <li>Stelle die Gleichung der Sekante $g$ durch $P(0 \\mid ${c})$ und $H(${xH} \\mid ${fmtDE(yH, 2)})$ auf und bestimme mithilfe von GeoGebra/GTR alle Schnittstellen von $f$ und $g$.</li>
                             <li>Zwischen dem Graphen von $f$ und der $x$-Achse wird ein zur $y$-Achse symmetrisches Rechteck mit den oberen Eckpunkten $(-u \\mid f(u))$ und $(u \\mid f(u))$ ($u > 0$) einbeschrieben. Bestimme mit GTR/GeoGebra das optimale $u$ für maximalen Flächeninhalt $A(u) = 2u \\cdot f(u)$.</li>
-                            <li>Deute die Gleichung $\\int_{-2}^{2} \\big(f(t) - 4\\big)\\,dt = \\frac{128}{15} \\approx 8{,}53$ geometrisch und im Sachkontext (falls $f(t)$ eine Produktionsrate in Stück/Stunde und $4$ die konstante Abnahmerate ist).</li>
+                            <li>Deute die Gleichung $\\int_{-${xH}}^{${xH}} \\big(f(t) - ${c}\\big)\\,dt \\approx ${fmtDE(intVal, 2)}$ geometrisch und im Sachkontext (falls $f(t)$ eine Produktionsrate in Stück/Stunde und $${c}$ die konstante Abnahmerate ist).</li>
                         </ol>
                     `,
                     solution: `
                         <p><strong>a) Rekonstruktion:</strong></p>
-                        <p>Achsensymmetrie: $f(x) = ax^4 + bx^2 + c$. $f(0) = 4 \\implies c = 4$.</p>
-                        <p>$f(2) = 8 \\implies 16a + 4b = 4$ und $f'(2) = 0 \\implies 32a + 4b = 0 \\implies b = -8a$.</p>
-                        <p>Eingesetzt: $-16a = 4 \\implies a = -0{,}25, \\; b = 2 \\implies f(x) = -0{,}25x^4 + 2x^2 + 4$.</p>
-                        <p><strong>b) Sekante &amp; Schnittpunkte:</strong></p>
-                        <p>$m = \\frac{8 - 4}{2 - 0} = 2 \\implies g(x) = 2x + 4$.</p>
-                        <p>$-0{,}25x^4 + 2x^2 + 4 = 2x + 4 \\iff x(-0{,}25x^3 + 2x - 2) = 0$. Mit GTR/GeoGebra: $x_1 = 0, \\; x_2 \\approx -3{,}24, \\; x_3 \\approx 1{,}24, \\; x_4 = 2$.</p>
+                        <p>Achsensymmetrie: $f(x) = ax^4 + bx^2 + c$. $f(0) = ${c} \\implies c = ${c}$. Aus $f(${xH}) = ${fmtDE(yH, 2)}$ und $f'(${xH}) = 0$ folgt $a = -${fmtDE(a, 2)}, \\; b = ${fmtDE(bCoef, 2)}$.</p>
+                        <p><strong>b) Sekante &amp; Schnittstellen:</strong></p>
+                        <p>$m = \\frac{${fmtDE(yH, 2)} - ${c}}{${xH} - 0} = ${fmtDE(m, 2)} \\implies g(x) = ${fmtDE(m, 2)}x + ${c}$.</p>
+                        <p>Schnittstellen mit GTR/GeoGebra: $x_1 = 0, \\; x_2 \\approx ${fmtDE(xS2, 2)}, \\; x_3 \\approx ${fmtDE(xS3, 2)}, \\; x_4 = ${xH}$.</p>
                         <p><strong>c) Optimierung:</strong></p>
-                        <p>$A(u) = 2u(-0{,}25u^4 + 2u^2 + 4) = -0{,}5u^5 + 4u^3 + 8u$.</p>
-                        <p>$A'(u) = -2{,}5u^4 + 12u^2 + 8 = 0$. Substitution $z = u^2$: $z \\approx 5{,}39 \\implies u \\approx 2{,}32$ ($A_{\\max} \\approx 35{,}03\\text{ FE}$).</p>
+                        <p>$A(u) = 2u(-${fmtDE(a, 2)}u^4 + ${fmtDE(bCoef, 2)}u^2 + ${c})$. Aus $A'(u) = 0$ folgt $u \\approx ${fmtDE(uOpt, 2)}$ mit $A_{\\max} \\approx ${fmtDE(aMax, 2)}\\text{ FE}$.</p>
                         <p><strong>d) Deutung des Integrals:</strong></p>
-                        <p>Geometrisch: Flächeninhalt zwischen dem Graphen von $f$ und der waagerechten Geraden $y = 4$ auf $[-2; 2]$.</p>
-                        <p>Sachkontext: Im Zeitraum von $t = -2$ bis $t = 2$ steigt der Lagerbestand um rund $8{,}53$ Stück (Überschuss aus Produktion minus Abnahme).</p>
+                        <p>Geometrisch: Flächeninhalt zwischen dem Graphen von $f$ und der waagerechten Geraden $y = ${c}$ auf $[-${xH}; ${xH}]$.</p>
+                        <p>Sachkontext: Im Zeitraum von $t = -${xH}$ bis $t = ${xH}$ steigt der Lagerbestand um rund $${fmtDE(intVal, 2)}$ Stück.</p>
                     `
                 };
             },
@@ -1839,47 +2075,72 @@
             // -----------------------------------------------------------------
             7: (diff) => {
                 if (diff === 'einfach') {
-                    // f(x) = 0.5x^3 - 3x^2 + 4.5x (Hochpunkt H(1|2), Tiefpunkt T(3|0))
-                    // Abstand H(1|2) zu T(3|0): sqrt(4 + 4) = sqrt(8) ~ 2.83
-                    // Tangente an x0 = 2: f(2) = 4 - 12 + 9 = 1, f'(x) = 1.5x^2 - 6x + 4.5 -> f'(2) = 6 - 12 + 4.5 = -1.5
-                    // t(x) = -1.5(x - 2) + 1 = -1.5x + 4
-                    // Fläche zwischen f(x) und g(x) = 0.5x auf [0; 2] oder komplett eingeschlossen
+                    const cfg = pickFresh('t7_e', [
+                        { a: 0.5, scale: 10, name: 'einer Achterbahn', bridge: 'Wartungsbrücke', cable: 'Stahlseil' },
+                        { a: 1, scale: 5, name: 'einer Skisprungschanze', bridge: 'Zufahrtsrampe', cable: 'Messseil' },
+                        { a: 0.25, scale: 20, name: 'eines Mountainbike-Trails', bridge: 'Holzsteg', cable: 'Seilbahn' },
+                        { a: 0.2, scale: 25, name: 'einer Skate-Bahn', bridge: 'Querbalken', cable: 'Spannseil' }
+                    ]);
+                    const { a, scale, name, bridge, cable } = cfg;
+                    const yH = 4 * a;
+                    const dist = Math.sqrt(4 + yH * yH);
+                    const f2 = 2 * a;
+                    const fp2 = -3 * a;
+                    const tB = 8 * a;
+                    const area = 4 * a;
+
                     return {
                         num: 7,
                         part: 'B',
-                        title: 'Anwendungsaufgabe: Profil einer Achterbahn (Ganzrational)',
+                        title: `Anwendungsaufgabe: Profil ${name} (Ganzrational)`,
                         category: 'Analysis',
                         points: 16,
                         formulas: ['abstand_punkte', 'steigung_tangente', 'flaeche_zwei_funktionen', 'schnittpunkte'],
                         prompt: `
-                            <p>Das Höhenprofil eines Streckenabschnitts einer Achterbahn wird für $x \\in [0; 4]$ durch $f(x) = 0{,}5x^3 - 3x^2 + 4{,}5x$ beschrieben ($1\\text{ LE} = 10\\text{ m}$).</p>
+                            <p>Das Höhenprofil eines Streckenabschnitts ${name} wird für $x \\in [0; 4]$ durch $f(x) = ${a === 1 ? '' : fmtDE(a, 2)}x^3 - ${fmtDE(6 * a, 2)}x^2 + ${fmtDE(9 * a, 2)}x$ beschrieben ($1\\text{ LE} = ${scale}\\text{ m}$).</p>
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
                                 <li>Bestimme die Koordinaten des Hochpunktes $H$ und des Tiefpunktes $T$ der Strecke.</li>
-                                <li>Zwischen $H$ und $T$ soll ein gerades Stahlseil gespannt werden. Berechne die Länge dieses Seils (in LE und in Metern).</li>
+                                <li>Zwischen $H$ und $T$ soll ein gerades ${cable} gespannt werden. Berechne die Länge dieses Seils (in LE und in Metern).</li>
                                 <li>Bestimme die Steigung an der Stelle $x_0 = 2$ und stelle die Gleichung der Tangente $t$ an den Graphen von $f$ bei $x_0 = 2$ auf.</li>
-                                <li>Eine Wartungsbrücke verläuft entlang der Geraden $g(x) = 0{,}5x$. Berechne den Flächeninhalt zwischen dem Graphen von $f$ und der Geraden $g$ im Intervall $[0; 2]$.</li>
+                                <li>Ein(e) ${bridge} verläuft entlang der Geraden $g(x) = ${a === 1 ? '' : fmtDE(a, 2)}x$. Berechne den Flächeninhalt zwischen dem Graphen von $f$ und der Geraden $g$ im Intervall $[0; 2]$.</li>
                             </ol>
                         `,
                         solution: `
                             <p><strong>a) Extrempunkte:</strong></p>
-                            <p>$f'(x) = 1{,}5x^2 - 6x + 4{,}5 = 0 \\iff x^2 - 4x + 3 = 0 \\implies x_1 = 1, \\; x_2 = 3$.</p>
-                            <p>Hochpunkt $H(1 \\mid 2)$, Tiefpunkt $T(3 \\mid 0)$.</p>
+                            <p>$f'(x) = ${fmtDE(3 * a, 2)}x^2 - ${fmtDE(12 * a, 2)}x + ${fmtDE(9 * a, 2)} = ${fmtDE(3 * a, 2)}(x - 1)(x - 3) = 0 \\implies x_1 = 1, \\; x_2 = 3$.</p>
+                            <p>Hochpunkt $H(1 \\mid ${fmtDE(yH, 2)})$, Tiefpunkt $T(3 \\mid 0)$.</p>
                             <p><strong>b) Abstand $H$ und $T$:</strong></p>
-                            <p>$$d(H, T) = \\sqrt{(3 - 1)^2 + (0 - 2)^2} = \\sqrt{4 + 4} = \\sqrt{8} \\approx 2{,}83\\text{ LE} \\approx 28{,}3\\text{ m}$$</p>
+                            <p>$$d(H, T) = \\sqrt{(3 - 1)^2 + (0 - ${fmtDE(yH, 2)})^2} = \\sqrt{${fmtDE(4 + yH * yH, 2)}} \\approx ${fmtDE(dist, 2)}\\text{ LE} \\approx ${fmtDE(dist * scale, 1)}\\text{ m}$$</p>
                             <p><strong>c) Steigung &amp; Tangente bei $x_0 = 2$:</strong></p>
-                            <p>$f(2) = 1$, $f'(2) = 1{,}5 \\cdot 4 - 12 + 4{,}5 = -1{,}5$.</p>
-                            <p>$$t(x) = -1{,}5(x - 2) + 1 = -1{,}5x + 4$$</p>
+                            <p>$f(2) = ${fmtDE(f2, 2)}$, $f'(2) = ${fmtDE(fp2, 2)}$.</p>
+                            <p>$$t(x) = ${fmtDE(fp2, 2)}(x - 2) + ${fmtDE(f2, 2)} = ${fmtDE(fp2, 2)}x + ${fmtDE(tB, 2)}$$</p>
                             <p><strong>d) Fläche zwischen $f$ und $g$ auf $[0; 2]$:</strong></p>
-                            <p>Schnittstellen: $0{,}5x^3 - 3x^2 + 4{,}5x = 0{,}5x \\iff 0{,}5x(x^2 - 6x + 8) = 0 \\implies x = 0, 2, 4$ (also kein Schnittpunkt im Inneren von $[0; 2]$).</p>
-                            <p>$$A = \\int_0^2 (0{,}5x^3 - 3x^2 + 4x)\\,dx = \\left[0{,}125x^4 - x^3 + 2x^2\\right]_0^2 = (2 - 8 + 8) - 0 = 2\\text{ FE}$$</p>
+                            <p>Schnittstellen bei $x = 0, 2, 4$ (kein Schnittpunkt im Inneren von $[0; 2]$):</p>
+                            <p>$$A = \\int_0^2 (${a === 1 ? '' : fmtDE(a, 2)}x^3 - ${fmtDE(6 * a, 2)}x^2 + ${fmtDE(8 * a, 2)}x)\\,dx = ${fmtDE(area, 2)}\\text{ FE}$$</p>
                         `
                     };
                 }
 
                 if (diff === 'mittel') {
-                    // f(x) = -0.1x^3 + 0.9x^2 - 1.5x + 2 -> f'(x) = -0.3x^2 + 1.8x - 1.5 = -0.3(x^2 - 6x + 5) -> T(1|1.3), H(5|4.5)
-                    // Abstand: dx = 4, dy = 3.2 -> sqrt(16 + 10.24) = sqrt(26.24) ~ 5.12
-                    // Tangente bei x0 = 3 (Wendestelle!): f(3) = -2.7 + 8.1 - 4.5 + 2 = 2.9, f'(3) = -2.7 + 5.4 - 1.5 = 1.2 -> t(x) = 1.2x - 0.7
+                    const cfg = pickFresh('t7_m', [
+                        { a: 0.1, c: 2, scale: 100, ctx: 'Ein Berg- und Talprofil' },
+                        { a: 0.2, c: 3, scale: 50, ctx: 'Der Querschnitt eines Skigebiets' },
+                        { a: 0.05, c: 2, scale: 200, ctx: 'Das Höhenprofil einer Wanderroute' },
+                        { a: 0.25, c: 4, scale: 40, ctx: 'Der Querschnitt einer Dünenlandschaft' }
+                    ]);
+                    const { a, c, scale, ctx } = cfg;
+                    const yT = c - 7 * a;
+                    const yH = c + 25 * a;
+                    const dy = yH - yT;
+                    const dist = Math.sqrt(16 + dy * dy);
+                    const yW = c + 9 * a;
+                    const mW = 12 * a;
+                    const bW = c - 27 * a;
+                    const mG = 8 * a;
+                    const bG = c - 15 * a;
+                    const areaHalf = 4 * a;
+                    const areaTotal = 8 * a;
+
                     return {
                         num: 7,
                         part: 'B',
@@ -1888,58 +2149,77 @@
                         points: 18,
                         formulas: ['abstand_punkte', 'steigung_tangente', 'flaeche_zwei_funktionen', 'schnittpunkte'],
                         prompt: `
-                            <p>Ein Berg- und Talprofil wird für $x \\in [0; 7]$ durch $f(x) = -0{,}1x^3 + 0{,}9x^2 - 1{,}5x + 2$ modelliert ($1\\text{ LE} = 100\\text{ m}$).</p>
+                            <p>${ctx} wird für $x \\in [0; 7]$ durch $f(x) = -${fmtDE(a, 2)}x^3 + ${fmtDE(9 * a, 2)}x^2 - ${fmtDE(15 * a, 2)}x + ${c}$ modelliert ($1\\text{ LE} = ${scale}\\text{ m}$).</p>
                             <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
                                 <li>Bestimme die Koordinaten des tiefsten Punktes $T$ (Tal) und des höchsten Punktes $H$ (Gipfel) im Inneren des Intervalls.</li>
                                 <li>Berechne die Luftlinien-Entfernung zwischen Tal $T$ und Gipfel $H$ in Metern.</li>
                                 <li>Bestimme die maximale Steigung des Geländes (Wendestelle $x_W = 3$) und stelle dort die Gleichung der Wendetangente $t$ auf.</li>
-                                <li>Zwischen den Stellen $x = 1$ und $x = 5$ soll eine Straße mit dem Profil $g(x) = 0{,}8x + 0{,}5$ verlaufen. Berechne die Querschnittsfläche, die insgesamt zwischen Gelände $f$ und Straße $g$ auf $[1; 5]$ eingeschlossen wird (achte auf Schnittstellen!).</li>
+                                <li>Zwischen $x = 1$ und $x = 5$ verläuft eine Straße mit dem Profil $g(x) = ${fmtDE(mG, 2)}x ${bG >= 0 ? '+ ' + fmtDE(bG, 2) : '- ' + fmtDE(-bG, 2)}$. Berechne die gesamte Querschnittsfläche zwischen Gelände $f$ und Straße $g$ auf $[1; 5]$ (achte auf Schnittstellen!).</li>
                             </ol>
                         `,
                         solution: `
                             <p><strong>a) Extrempunkte:</strong></p>
-                            <p>$f'(x) = -0{,}3x^2 + 1{,}8x - 1{,}5 = -0{,}3(x - 1)(x - 5) = 0 \\implies T(1 \\mid 1{,}3)$ und $H(5 \\mid 4{,}5)$.</p>
+                            <p>$f'(x) = -${fmtDE(3 * a, 2)}(x - 1)(x - 5) = 0 \\implies T(1 \\mid ${fmtDE(yT, 2)})$ und $H(5 \\mid ${fmtDE(yH, 2)})$.</p>
                             <p><strong>b) Luftlinie $T$ zu $H$:</strong></p>
-                            <p>$$d(T, H) = \\sqrt{(5 - 1)^2 + (4{,}5 - 1{,}3)^2} = \\sqrt{16 + 10{,}24} = \\sqrt{26{,}24} \\approx 5{,}12\\text{ LE} \\approx 512\\text{ m}$$</p>
+                            <p>$$d(T, H) = \\sqrt{(5 - 1)^2 + (${fmtDE(yH, 2)} - ${fmtDE(yT, 2)})^2} = \\sqrt{${fmtDE(16 + dy * dy, 2)}} \\approx ${fmtDE(dist, 2)}\\text{ LE} \\approx ${fmtDE(dist * scale, 0)}\\text{ m}$$</p>
                             <p><strong>c) Maximale Steigung &amp; Wendetangente bei $x_0 = 3$:</strong></p>
-                            <p>$f(3) = 2{,}9$ und $f'(3) = 1{,}2$ (Steigung $120\\%$). Tangente: $t(x) = 1{,}2(x - 3) + 2{,}9 = 1{,}2x - 0{,}7$.</p>
+                            <p>$f(3) = ${fmtDE(yW, 2)}$ und $f'(3) = ${fmtDE(mW, 2)}$. Tangente: $t(x) = ${fmtDE(mW, 2)}x ${bW >= 0 ? '+ ' + fmtDE(bW, 2) : '- ' + fmtDE(-bW, 2)}$.</p>
                             <p><strong>d) Fläche zwischen $f$ und $g$ auf $[1; 5]$:</strong></p>
-                            <p>Schnittstellen: $f(x) = g(x) \\implies x_1 = 1, \\; x_2 = 3, \\; x_3 = 5$ (Vorzeichenwechsel bei $x = 3$!).</p>
-                            <p>Auf $[1; 3]$ liegt $g$ über $f$, auf $[3; 5]$ liegt $f$ über $g$. Mit GTR/GeoGebra:</p>
-                            <p>$$A = \\left|\\int_1^3 (f(x) - g(x))\\,dx\\right| + \\left|\\int_3^5 (f(x) - g(x))\\,dx\\right| = 0{,}4 + 0{,}4 = 0{,}8\\text{ FE}$$</p>
+                            <p>Schnittstellen: $x_1 = 1, \\; x_2 = 3, \\; x_3 = 5$ (Vorzeichenwechsel bei $x = 3$!).</p>
+                            <p>$$A = \\left|\\int_1^3 (f(x) - g(x))\\,dx\\right| + \\left|\\int_3^5 (f(x) - g(x))\\,dx\\right| = ${fmtDE(areaHalf, 2)} + ${fmtDE(areaHalf, 2)} = ${fmtDE(areaTotal, 2)}\\text{ FE}$$</p>
                         `
                     };
                 }
 
-                // Schwer (LK): Schar / Parameter + Abstand + Tangente + Fläche zwischen zwei Kurven
+                // Schwer (LK): Brückenbogen & Spannseil (parameterisiert)
+                const cfg = pickFresh('t7_s', [
+                    { a: 0.05, c: 2 },
+                    { a: 0.1, c: 3 },
+                    { a: 0.04, c: 2 },
+                    { a: 0.05, c: 4 }
+                ]);
+                const { a, c } = cfg;
+                const yH = c + 36 * a;
+                const dist = Math.sqrt(6 + Math.pow(36 * a, 2));
+                const f3 = 27 * a + c;
+                const fp3 = -36 * a;
+                const tB = f3 - fp3 * 3;
+                const angle = (Math.atan(Math.abs(fp3)) * 180) / Math.PI;
+                const x1 = Math.sqrt(7 - Math.sqrt(17));
+                const x2 = Math.sqrt(7 + Math.sqrt(17));
+                const Fdiff = (x) => -a * (Math.pow(x, 5) / 5 - (14 * Math.pow(x, 3)) / 3 + 32 * x);
+                const part1 = Math.abs(Fdiff(x1) - Fdiff(0));
+                const part2 = Math.abs(Fdiff(x2) - Fdiff(x1));
+                const totalA = 2 * (part1 + part2);
+
                 return {
                     num: 7,
                     part: 'B',
-                    title: 'Anwendungsaufgabe: Brückenbogen & Spannseil (LK)',
+                    title: 'Anwendungsaufgabe: Brückenbogen & Tragbogen (LK)',
                     category: 'Analysis',
                     points: 20,
                     formulas: ['abstand_punkte', 'steigung_tangente', 'flaeche_zwei_funktionen', 'schnittpunkte'],
                     prompt: `
-                        <p>Der obere Bogen einer Brücke wird durch $f(x) = -0{,}05x^4 + 0{,}6x^2 + 2$ und der untere Tragbogen durch $g(x) = -0{,}1x^2 + 3{,}6$ beschrieben (jeweils in Metern).</p>
+                        <p>Der obere Bogen einer Brücke wird durch $f(x) = -${fmtDE(a, 2)}x^4 + ${fmtDE(12 * a, 2)}x^2 + ${c}$ und der untere Tragbogen durch $g(x) = -${fmtDE(2 * a, 2)}x^2 + ${fmtDE(c + 32 * a, 2)}$ beschrieben (jeweils in Metern).</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
                             <li>Berechne die Koordinaten der beiden Hochpunkte $H_1, H_2$ sowie des Tiefpunktes $T$ von $f$.</li>
                             <li>Berechne den Abstand zwischen dem Tiefpunkt $T$ und dem rechten Hochpunkt $H_2$.</li>
                             <li>Stelle die Gleichung der Tangente $t$ an $f$ an der Stelle $x_0 = 3$ auf und bestimme den Schnittwinkel von $t$ mit der $x$-Achse.</li>
-                            <li>Berechne mithilfe von GTR/GeoGebra alle Schnittpunkte von $f$ und $g$ sowie den gesamten eingeschlossenen Flächeninhalt zwischen den beiden Bögen zwischen den äußersten Schnittpunkten.</li>
+                            <li>Berechne mithilfe von GTR/GeoGebra alle Schnittstellen von $f$ und $g$ sowie den gesamten eingeschlossenen Flächeninhalt zwischen den beiden Bögen zwischen den äußersten Schnittpunkten.</li>
                         </ol>
                     `,
                     solution: `
                         <p><strong>a) Extrempunkte von $f$:</strong></p>
-                        <p>$f'(x) = -0{,}2x^3 + 1{,}2x = -0{,}2x(x^2 - 6) = 0 \\implies x = 0, \\; x = \\pm\\sqrt{6} \\approx \\pm 2{,}45$.</p>
-                        <p>$T(0 \\mid 2)$, $H_1(-\\sqrt{6} \\mid 3{,}8)$, $H_2(\\sqrt{6} \\mid 3{,}8)$.</p>
+                        <p>$f'(x) = -${fmtDE(4 * a, 2)}x(x^2 - 6) = 0 \\implies x = 0, \\; x = \\pm\\sqrt{6} \\approx \\pm 2{,}45$.</p>
+                        <p>$T(0 \\mid ${c})$, $H_1(-\\sqrt{6} \\mid ${fmtDE(yH, 2)})$, $H_2(\\sqrt{6} \\mid ${fmtDE(yH, 2)})$.</p>
                         <p><strong>b) Abstand $T$ zu $H_2$:</strong></p>
-                        <p>$$d(T, H_2) = \\sqrt{(\\sqrt{6} - 0)^2 + (3{,}8 - 2)^2} = \\sqrt{6 + 3{,}24} = \\sqrt{9{,}24} \\approx 3{,}04\\text{ m}$$</p>
+                        <p>$$d(T, H_2) = \\sqrt{6 + (${fmtDE(36 * a, 2)})^2} \\approx ${fmtDE(dist, 2)}\\text{ m}$$</p>
                         <p><strong>c) Tangente bei $x_0 = 3$ &amp; Schnittwinkel:</strong></p>
-                        <p>$f(3) = -4{,}05 + 5{,}4 + 2 = 3{,}35$, $f'(3) = -5{,}4 + 3{,}6 = -1{,}8$.</p>
-                        <p>$t(x) = -1{,}8(x - 3) + 3{,}35 = -1{,}8x + 8{,}75$. Schnittwinkel: $\\alpha = \\arctan(|-1{,}8|) \\approx 60{,}95^\\circ$.</p>
-                        <p><strong>d) Schnittpunkte &amp; Gesamtfläche:</strong></p>
-                        <p>$f(x) = g(x) \\iff -0{,}05x^4 + 0{,}7x^2 - 1{,}6 = 0 \\iff x^4 - 14x^2 + 32 = 0$. Mit $z = x^2$: $z_1 \\approx 2{,}88 \\implies x \\approx \\pm 1{,}70$ und $z_2 \\approx 11{,}12 \\implies x \\approx \\pm 3{,}33$.</p>
-                        <p>Wegen Achsensymmetrie: $A = 2 \\cdot \\left( \\left|\\int_0^{1{,}70} (f-g)\\,dx\\right| + \\left|\\int_{1{,}70}^{3{,}33} (f-g)\\,dx\\right| \\right) \\approx 2 \\cdot (1{,}75 + 1{,}67) \\approx 6{,}84\\text{ m}^2$.</p>
+                        <p>$f(3) = ${fmtDE(f3, 2)}$, $f'(3) = ${fmtDE(fp3, 2)}$.</p>
+                        <p>$t(x) = ${fmtDE(fp3, 2)}x + ${fmtDE(tB, 2)}$. Schnittwinkel: $\\alpha = \\arctan(|${fmtDE(fp3, 2)}|) \\approx ${fmtDE(angle, 2)}^\\circ$.</p>
+                        <p><strong>d) Schnittstellen &amp; Gesamtfläche:</strong></p>
+                        <p>$f(x) = g(x) \\iff x^4 - 14x^2 + 32 = 0 \\implies x \\approx \\pm 1{,}70$ und $x \\approx \\pm 3{,}33$.</p>
+                        <p>Wegen Achsensymmetrie: $A = 2 \\cdot (${fmtDE(part1, 2)} + ${fmtDE(part2, 2)}) \\approx ${fmtDE(totalA, 2)}\\text{ m}^2$.</p>
                     `
                 };
             },
@@ -1948,45 +2228,93 @@
             // AUFGABE 8 (Teil B · MIT TR): Bedingt vs. Schnitt, Kumulativ, μ/σ, 3 Histogramme, 3x-Mindestens
             // -----------------------------------------------------------------
             8: (diff) => {
-                const n = diff === 'einfach' ? 20 : (diff === 'mittel' ? 40 : 60);
-                const p = diff === 'einfach' ? 0.3 : (diff === 'mittel' ? 0.25 : 0.2);
+                // Teil 1: Verschiedene realistische Vierfeldertafel-Szenarien
+                const sc = pickFresh('t8_sc', [
+                    {
+                        title: 'Qualitätskontrolle',
+                        text: 'In einer Fabrik sind $10\\%$ aller Bauteile defekt ($D$). Ein automatischer Scanner schlägt bei $90\\%$ der defekten Teile Alarm ($A$), aber auch bei $6\\%$ aller Bauteile als Fehlalarm ($P(\\bar{D} \\cap A) = 0{,}06$).',
+                        symA: 'D', symB: 'A', pInt: 0.09, pB: 0.15,
+                        descInt: 'sowohl defekt sind als auch Alarm auslösen',
+                        descCond: 'tatsächlich defekt ist, unter der Bedingung, dass der Scanner Alarm geschlagen hat'
+                    },
+                    {
+                        title: 'Medizinischer Schnelltest',
+                        text: 'In einer Stichprobe tragen $8\\%$ der Personen ein Virus ($V$). Ein Schnelltest fällt bei $75\\%$ der Infizierten positiv ($P$) aus; zudem gilt $P(\\bar{V} \\cap P) = 0{,}04$.',
+                        symA: 'V', symB: 'P', pInt: 0.06, pB: 0.10,
+                        descInt: 'sowohl infiziert sind als auch positiv getestet werden',
+                        descCond: 'tatsächlich infiziert ist, unter der Bedingung, dass der Test positiv war'
+                    },
+                    {
+                        title: 'Spam-Filter',
+                        text: '$20\\%$ aller eingehenden E-Mails sind Spam ($S$). Der Filter markiert $90\\%$ der Spam-Mails als verdächtig ($M$); zusätzlich gilt $P(\\bar{S} \\cap M) = 0{,}02$.',
+                        symA: 'S', symB: 'M', pInt: 0.18, pB: 0.20,
+                        descInt: 'sowohl Spam sind als auch markiert werden',
+                        descCond: 'tatsächlich Spam ist, unter der Bedingung, dass sie markiert wurde'
+                    },
+                    {
+                        title: 'Gepäckkontrolle',
+                        text: 'Bei $5\\%$ der Koffer liegt ein verbotener Gegenstand ($V$) vor. Das Röntgengerät meldet bei $80\\%$ dieser Koffer einen Treffer ($M$); bei den übrigen Koffern gilt $P(\\bar{V} \\cap M) = 0{,}06$.',
+                        symA: 'V', symB: 'M', pInt: 0.04, pB: 0.10,
+                        descInt: 'sowohl einen verbotenen Gegenstand enthalten als auch gemeldet werden',
+                        descCond: 'tatsächlich einen verbotenen Gegenstand enthält, sofern das Gerät anschlägt'
+                    }
+                ]);
+                const pCond = sc.pInt / sc.pB;
+
+                // Teil 2: Variierende Binomialparameter je Niveau
+                const binomCfg = diff === 'einfach'
+                    ? pickFresh('t8_be', [
+                        { n: 20, p: 0.3, alpha: 0.90 },
+                        { n: 25, p: 0.2, alpha: 0.90 },
+                        { n: 15, p: 0.4, alpha: 0.95 },
+                        { n: 30, p: 0.25, alpha: 0.85 }
+                    ])
+                    : (diff === 'mittel'
+                        ? pickFresh('t8_bm', [
+                            { n: 40, p: 0.25, alpha: 0.95 },
+                            { n: 50, p: 0.2, alpha: 0.95 },
+                            { n: 30, p: 0.35, alpha: 0.90 },
+                            { n: 60, p: 0.15, alpha: 0.98 }
+                        ])
+                        : pickFresh('t8_bs', [
+                            { n: 60, p: 0.2, alpha: 0.99 },
+                            { n: 80, p: 0.15, alpha: 0.99 },
+                            { n: 100, p: 0.1, alpha: 0.95 },
+                            { n: 50, p: 0.25, alpha: 0.98 }
+                        ]));
+
+                const { n, p, alpha } = binomCfg;
                 const mu = n * p;
                 const sigma = Math.sqrt(n * p * (1 - p));
-
-                const kMax = Math.round(mu - 1);
-                const kMin = Math.round(mu + 2);
+                const kMax = Math.max(1, Math.round(mu - 1));
+                const kMin = Math.min(n - 1, Math.round(mu + 2));
                 const pLe = binomCDF(n, p, kMax);
                 const pGe = 1 - binomCDF(n, p, kMin - 1);
                 const pInt = binomCDF(n, p, kMin) - binomCDF(n, p, kMax - 1);
 
-                // 3 Histogramme: 1 richtig (n, p), 2 falsch (anderes p)
-                const hN = 15;
-                const pTrue = 0.3;
-                const pWrong1 = 0.5;
-                const pWrong2 = 0.7;
+                // Variierende 3 Histogramme
+                const hCfg = pickFresh('t8_h', [
+                    { hN: 15, pTrue: 0.3, w1: 0.5, w2: 0.7 },
+                    { hN: 12, pTrue: 0.25, w1: 0.5, w2: 0.75 },
+                    { hN: 18, pTrue: 0.7, w1: 0.5, w2: 0.3 },
+                    { hN: 20, pTrue: 0.4, w1: 0.2, w2: 0.65 }
+                ]);
                 const configs = [
-                    { p: pTrue, correct: true },
-                    { p: pWrong1, correct: false },
-                    { p: pWrong2, correct: false }
+                    { p: hCfg.pTrue, correct: true },
+                    { p: hCfg.w1, correct: false },
+                    { p: hCfg.w2, correct: false }
                 ].sort(() => Math.random() - 0.5);
 
                 const labels = ['Histogramm A', 'Histogramm B', 'Histogramm C'];
                 const correctLabel = labels[configs.findIndex(c => c.correct)];
                 const histHTML = `
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-3">
-                        ${configs.map((c, idx) => createHistogramSVG(hN, c.p, labels[idx])).join('')}
+                        ${configs.map((c, idx) => createHistogramSVG(hCfg.hN, c.p, labels[idx])).join('')}
                     </div>
                 `;
 
-                // 3x-Mindestens
-                const alpha = diff === 'einfach' ? 0.9 : (diff === 'mittel' ? 0.95 : 0.99);
                 const nMinExact = Math.log(1 - alpha) / Math.log(1 - p);
                 const nMin = Math.ceil(nMinExact);
-
-                // Vierfeldertafel für bedingte vs. Schnittwahrscheinlichkeit
-                // A = defekt (0.10), B = Test alarmiert
-                // P(A n B) = 0.09, P(A n nB) = 0.01, P(nA n B) = 0.06, P(nA n nB) = 0.84 -> P(B) = 0.15
-                const pA_given_B = 0.09 / 0.15; // 0.60
 
                 return {
                     num: 8,
@@ -1996,26 +2324,25 @@
                     points: diff === 'einfach' ? 16 : (diff === 'mittel' ? 18 : 20),
                     formulas: ['bedingte_schnitt_wsk', 'kumulative_wsk', 'mu_sigma_bernoulli', 'drei_mal_mindestens'],
                     prompt: `
-                        <p><strong>Teil 1 – Qualitätskontrolle (Bedingte vs. Schnittwahrscheinlichkeit):</strong></p>
-                        <p>In einer Fabrik sind $10\\%$ aller Bauteile defekt ($D$). Ein automatischer Scanner schlägt bei $90\\%$ der defekten Teile Alarm ($A$), aber auch bei $6\\frac{2}{3}\\%$ der intakten Teile (also $P(\\bar{D} \\cap A) = 0{,}06$).</p>
+                        <p><strong>Teil 1 – ${sc.title} (Bedingte vs. Schnittwahrscheinlichkeit):</strong></p>
+                        <p>${sc.text}</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
-                            <li>Erkläre den inhaltlichen Unterschied zwischen $P(D \\cap A)$ und $P_A(D)$ im Sachzusammenhang und berechne beide Werte.</li>
+                            <li>Erkläre den inhaltlichen Unterschied zwischen $P(${sc.symA} \\cap ${sc.symB})$ und $P_{${sc.symB}}(${sc.symA})$ im Sachzusammenhang und berechne beide Werte.</li>
                         </ol>
 
                         <p class="mt-4"><strong>Teil 2 – Binomialverteilung (GTR / GeoGebra):</strong></p>
-                        <p>Ein anderer Fertigungsprozess liefert Bauteile mit einem Ausschussanteil von $p = ${fmtDE(p, 2)}$. Es werden $n = ${n}$ Bauteile zufällig geprüft ($X$: Anzahl defekter Teile).</p>
+                        <p>Ein Prozess hat eine konstante Treffer- bzw. Fehlerwahrscheinlichkeit von $p = ${fmtDE(p, 2)}$. Es werden $n = ${n}$ unabhängige Stichproben geprüft ($X$: Anzahl der Treffer).</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2" start="2">
                             <li>Berechne die kumulierten Wahrscheinlichkeiten $P(X \\le ${kMax})$, $P(X \\ge ${kMin})$ sowie $P(${kMax} \\le X \\le ${kMin})$.</li>
                             <li>Berechne den Erwartungswert $\\mu$ und die Standardabweichung $\\sigma$ von $X$.</li>
-                            <li>Unten siehst du drei Histogramme für $n = ${hN}$ Versuche. Wähle begründet (über $\\mu$ und Symmetrie) das richtige Histogramm für $p = ${fmtDE(pTrue, 1)}$ aus:${histHTML}</li>
-                            <li><strong>Drei-Mal-Mindestens:</strong> Wie viele Bauteile müssen bei $p = ${fmtDE(p, 2)}$ <em>mindestens</em> geprüft werden, damit mit einer Wahrscheinlichkeit von <em>mindestens</em> $${Math.round(alpha * 100)}\\%$ <em>mindestens</em> ein defektes Bauteil gefunden wird?</li>
+                            <li>Unten siehst du drei Histogramme für $n = ${hCfg.hN}$ Versuche. Wähle begründet (über $\\mu$ und Symmetrie) das richtige Histogramm für $p = ${fmtDE(hCfg.pTrue, 2)}$ aus:${histHTML}</li>
+                            <li><strong>Drei-Mal-Mindestens:</strong> Wie viele Versuche müssen bei $p = ${fmtDE(p, 2)}$ <em>mindestens</em> durchgeführt werden, damit mit einer Wahrscheinlichkeit von <em>mindestens</em> $${Math.round(alpha * 100)}\\%$ <em>mindestens</em> ein Treffer eintritt?</li>
                         </ol>
                     `,
                     solution: `
                         <p><strong>a) Schnitt- vs. bedingte Wahrscheinlichkeit:</strong></p>
-                        <p>$P(D \\cap A) = 0{,}10 \\cdot 0{,}90 = 0{,}09 = 9\\%$ ist der Anteil aller Bauteile, die <em>sowohl</em> defekt sind <em>als auch</em> Alarm auslösen.</p>
-                        <p>$P(A) = P(D \\cap A) + P(\\bar{D} \\cap A) = 0{,}09 + 0{,}06 = 0{,}15$.</p>
-                        <p>$P_A(D) = \\frac{P(D \\cap A)}{P(A)} = \\frac{0{,}09}{0{,}15} = ${fmtDE(pA_given_B, 2)} = 60\\%$ ist die Wahrscheinlichkeit, dass ein Bauteil tatsächlich defekt ist, <em>unter der Bedingung</em>, dass der Scanner Alarm geschlagen hat.</p>
+                        <p>$P(${sc.symA} \\cap ${sc.symB}) = ${fmtDE(sc.pInt, 2)}$ ($${fmtDE(sc.pInt * 100, 1)}\\%$) ist der Anteil an der Gesamtmenge, die <em>${sc.descInt}</em>.</p>
+                        <p>$P(${sc.symB}) = ${fmtDE(sc.pB, 2)} \\implies P_{${sc.symB}}(${sc.symA}) = \\frac{${fmtDE(sc.pInt, 2)}}{${fmtDE(sc.pB, 2)}} = ${fmtDE(pCond, 2)}$ ($${fmtDE(pCond * 100, 1)}\\%$) ist die Wahrscheinlichkeit, dass ein Fall <em>${sc.descCond}</em>.</p>
                         <p><strong>b) Kumulierte Wahrscheinlichkeiten ($n = ${n}, p = ${fmtDE(p, 2)}$):</strong></p>
                         <p>• $P(X \\le ${kMax}) \\approx ${fmtDE(pLe, 4)}$ ($${fmtDE(pLe * 100, 2)}\\%$)</p>
                         <p>• $P(X \\ge ${kMin}) = 1 - P(X \\le ${kMin - 1}) \\approx ${fmtDE(pGe, 4)}$ ($${fmtDE(pGe * 100, 2)}\\%$)</p>
@@ -2023,10 +2350,10 @@
                         <p><strong>c) Erwartungswert &amp; Standardabweichung:</strong></p>
                         <p>$$\\mu = ${n} \\cdot ${fmtDE(p, 2)} = ${fmtDE(mu, 2)}, \\qquad \\sigma = \\sqrt{${n} \\cdot ${fmtDE(p, 2)} \\cdot ${fmtDE(1 - p, 2)}} \\approx ${fmtDE(sigma, 2)}$$</p>
                         <p><strong>d) Richtiges Histogramm:</strong></p>
-                        <p>Für $n = ${hN}$ und $p = 0{,}3$ liegt das Maximum bei $\\mu = 15 \\cdot 0{,}3 = 4{,}5$ (höchste Balken bei $k = 4$ und $k = 5$). Das entspricht eindeutig <strong>${correctLabel}</strong>.</p>
+                        <p>Für $n = ${hCfg.hN}$ und $p = ${fmtDE(hCfg.pTrue, 2)}$ liegt der Erwartungswert bei $\\mu = ${fmtDE(hCfg.hN * hCfg.pTrue, 2)}$ (Maximum der Balken in diesem Bereich). Das entspricht eindeutig <strong>${correctLabel}</strong>.</p>
                         <p><strong>e) Drei-Mal-Mindestens:</strong></p>
                         <p>$$1 - ${fmtDE(1 - p, 2)}^n \\ge ${fmtDE(alpha, 2)} \\iff ${fmtDE(1 - p, 2)}^n \\le ${fmtDE(1 - alpha, 2)} \\iff n \\ge \\frac{\\ln(${fmtDE(1 - alpha, 2)})}{\\ln(${fmtDE(1 - p, 2)})} \\approx ${fmtDE(nMinExact, 2)}$$</p>
-                        <p>Es müssen mindestens <strong>$n = ${nMin}$</strong> Bauteile geprüft werden.</p>
+                        <p>Es müssen mindestens <strong>$n = ${nMin}$</strong> Versuche durchgeführt werden.</p>
                     `
                 };
             }
