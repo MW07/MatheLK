@@ -1,12 +1,20 @@
 /* ============================================================================
    WIN Worksheet Generators (7 Original-Arbeitsblätter + Variationen)
+   Mit ausführlichen, kleinschrittigen Rechenwegen
    ============================================================================ */
 (function (root) {
     'use strict';
 
     const MT = (root.MatheTrainer = root.MatheTrainer || {});
-    const { pickFresh, shuffle, fracLatex, fmtDE, nCr, binomP, binomCDF } = MT.utils;
+    const { pickFresh, shuffle, fracLatex, fmtDE, nCr, binomP, binomCDF, solStep } = MT.utils;
     const { createHistogramSVG, createCumulativeBarSVG, createRampSVG } = MT.diagrams;
+
+    function expandBinomStep(n, k) {
+        const kEff = Math.min(k, n - k);
+        const top = Array.from({ length: kEff }, (_, i) => n - i).join(' \\cdot ');
+        const bot = Array.from({ length: kEff }, (_, i) => kEff - i).join(' \\cdot ');
+        return `\\binom{${n}}{${k}} = \\frac{${n}!}{${k}! \\cdot ${n - k}!} = \\frac{${top}}{${bot}} = \\mathbf{${nCr(n, k)}}`;
+    }
 
     MT.WIN_GENERATORS = {
         // 1. AB Binomialkoeffizient (GA).pdf
@@ -40,12 +48,24 @@
                         <p><strong>Gruppe 4:</strong> Auf einer Dating-Party mit <strong>${cfg.g4[0]} Teilnehmern</strong> sollen Paare gebildet werden. Wie viele verschiedene Paare sind möglich? Löse die Aufgabe durch Auszählen.</p>
                     </div>
                 `,
-                solution: `
-                    <p><strong>Gruppe 1 (Judo-Turnier):</strong> $\\binom{${cfg.g1[0]}}{${cfg.g1[1]}} = \\frac{${cfg.g1[0]} \\cdot ${cfg.g1[0] - 1}}{2} = \\mathbf{${r1}}$ verschiedene Einzelpaarungen.</p>
-                    <p><strong>Gruppe 2 (Schülergruppen):</strong> $\\binom{${cfg.g2[0]}}{${cfg.g2[1]}} = \\mathbf{${r2}}$ verschiedene ${cfg.g2[1]}er-Gruppen.</p>
-                    <p><strong>Gruppe 3 (Minilotto):</strong> $\\binom{${cfg.g3[0]}}{${cfg.g3[1]}} = \\mathbf{${r3}}$ verschiedene Tippscheine.</p>
-                    <p><strong>Gruppe 4 (Dating-Party):</strong> $\\binom{${cfg.g4[0]}}{${cfg.g4[1]}} = \\mathbf{${r4}}$ verschiedene Paare.</p>
-                `
+                solution: [
+                    solStep('Gruppe 1 – Judo-Turnier (Auswahl ohne Reihenfolge, ohne Zurücklegen)', [
+                        `Aus $n = ${cfg.g1[0]}$ Kämpfern werden $k = ${cfg.g1[1]}$ für einen Kampf ausgewählt.`,
+                        `$${expandBinomStep(cfg.g1[0], cfg.g1[1])}$`
+                    ], `Ergebnis: Es sind <strong>${r1}</strong> verschiedene Einzelpaarungen möglich.`),
+                    solStep('Gruppe 2 – Schülergruppen', [
+                        `Aus $n = ${cfg.g2[0]}$ Schülern werden $k = ${cfg.g2[1]}$ ohne Beachtung der Reihenfolge gewählt.`,
+                        `$${expandBinomStep(cfg.g2[0], cfg.g2[1])}$`
+                    ], `Ergebnis: Es sind <strong>${r2}</strong> verschiedene ${cfg.g2[1]}er-Gruppen möglich.`),
+                    solStep('Gruppe 3 – Minilotto', [
+                        `Aus $n = ${cfg.g3[0]}$ Zahlen werden $k = ${cfg.g3[1]}$ angekreuzt.`,
+                        `$${expandBinomStep(cfg.g3[0], cfg.g3[1])}$`
+                    ], `Ergebnis: Es gibt <strong>${r3}</strong> verschiedene Tippscheine.`),
+                    solStep('Gruppe 4 – Dating-Party', [
+                        `Aus $n = ${cfg.g4[0]}$ Teilnehmern werden $k = ${cfg.g4[1]}$ für ein Paar ausgewählt.`,
+                        `$${expandBinomStep(cfg.g4[0], cfg.g4[1])}$`
+                    ], `Ergebnis: Es sind <strong>${r4}</strong> verschiedene Paare möglich.`)
+                ].join('')
             };
         },
 
@@ -61,12 +81,14 @@
                 ]);
             const pShow = 1 - cfg.cancel;
             const pAll = Math.pow(pShow, cfg.seats);
-            const pMinAtSeats = 1 - binomCDF(cfg.seats, pShow, cfg.minSeats - 1);
+            const pLessAtSeats = binomCDF(cfg.seats, pShow, cfg.minSeats - 1);
+            const pMinAtSeats = 1 - pLessAtSeats;
             let nNeed = cfg.minSeats;
             while (1 - binomCDF(nNeed, pShow, cfg.minSeats - 1) < cfg.alpha && nNeed < 200) nNeed++;
             const pPrev = 1 - binomCDF(nNeed - 1, pShow, cfg.minSeats - 1);
             const pNeed = 1 - binomCDF(nNeed, pShow, cfg.minSeats - 1);
-            const pOver = 1 - binomCDF(cfg.overBook, pShow, cfg.seats);
+            const pOverBase = binomCDF(cfg.overBook, pShow, cfg.seats);
+            const pOver = 1 - pOverBase;
 
             return {
                 key: 'win_busfahrt',
@@ -86,15 +108,30 @@
                         <li>Der Veranstalter hat ${cfg.overBook} Buchungen angenommen. Bestimme die Wahrscheinlichkeit, dass mehr Gäste erscheinen, als der Bus Plätze hat.</li>
                     </ol>
                 `,
-                solution: `
-                    <p>Sei $X$ die Anzahl der erscheinenden Fahrgäste ($p = 1 - ${fmtDE(cfg.cancel, 2)} = ${fmtDE(pShow, 2)}$).</p>
-                    <p><strong>a) Alle ${cfg.seats} Plätze besetzt ($n = ${cfg.seats}$):</strong> $P(X = ${cfg.seats}) = ${fmtDE(pShow, 2)}^{${cfg.seats}} \\approx ${fmtDE(pAll, 4)}$ ($\\approx ${fmtDE(pAll * 100, 2)}\\%$).</p>
-                    <p><strong>b) Mindestens ${cfg.minSeats} Plätze ($n = ${cfg.seats}$):</strong> $P(X \\ge ${cfg.minSeats}) = 1 - P(X \\le ${cfg.minSeats - 1}) \\approx ${fmtDE(pMinAtSeats, 4)}$ ($\\approx ${fmtDE(pMinAtSeats * 100, 2)}\\%$).</p>
-                    <p><strong>c) Mindestanzahl Buchungen durch Probieren:</strong><br>
-                    Für $n = ${nNeed - 1}$: $P(X \\ge ${cfg.minSeats}) \\approx ${fmtDE(pPrev, 4)} < ${fmtDE(cfg.alpha, 2)}$<br>
-                    Für <strong>$n = ${nNeed}$</strong>: $P(X \\ge ${cfg.minSeats}) \\approx ${fmtDE(pNeed, 4)} \\ge ${fmtDE(cfg.alpha, 2)}$ $\\implies$ mindestens <strong>${nNeed} Buchungen</strong>.</p>
-                    <p><strong>d) Überbuchung bei $n = ${cfg.overBook}$:</strong> $P(X > ${cfg.seats}) = 1 - P(X \\le ${cfg.seats}) \\approx ${fmtDE(pOver, 4)}$ ($\\approx ${fmtDE(pOver * 100, 2)}\\%$).</p>
-                `
+                solution: [
+                    solStep('Modellierung der Zufallsgröße', [
+                        `Sei $X$ die Anzahl der erscheinenden Fahrgäste (binomialverteilt).`,
+                        `Erscheinungswahrscheinlichkeit: $p = 1 - ${fmtDE(cfg.cancel, 2)} = ${fmtDE(pShow, 2)}$.`
+                    ]),
+                    solStep(`a) Alle ${cfg.seats} Plätze besetzt ($n = ${cfg.seats}$)`, [
+                        `Alle ${cfg.seats} gebuchten Gäste müssen erscheinen: $X = ${cfg.seats}$.`,
+                        `$P(X = ${cfg.seats}) = \\binom{${cfg.seats}}{${cfg.seats}} \\cdot ${fmtDE(pShow, 2)}^{${cfg.seats}} \\cdot ${fmtDE(cfg.cancel, 2)}^0 = ${fmtDE(pShow, 2)}^{${cfg.seats}} \\approx ${fmtDE(pAll, 4)}$`
+                    ], `Ergebnis: ca. $${fmtDE(pAll * 100, 2)}\\%$.`),
+                    solStep(`b) Mindestens ${cfg.minSeats} Plätze ($n = ${cfg.seats}$)`, [
+                        `Über das Gegenereignis in $\\le$ umschreiben: $P(X \\ge ${cfg.minSeats}) = 1 - P(X \\le ${cfg.minSeats - 1})$.`,
+                        `Mit GTR / GeoGebra: $P(X \\le ${cfg.minSeats - 1}) \\approx ${fmtDE(pLessAtSeats, 4)}$.`,
+                        `Subtrahieren: $1 - ${fmtDE(pLessAtSeats, 4)} = ${fmtDE(pMinAtSeats, 4)}$.`
+                    ], `Ergebnis: ca. $${fmtDE(pMinAtSeats * 100, 2)}\\%$.`),
+                    solStep('c) Mindestanzahl Buchungen $n$ durch systematisches Probieren', [
+                        `Gesucht ist das kleinste $n$ mit $P_{n; ${fmtDE(pShow, 2)}}(X \\ge ${cfg.minSeats}) = 1 - P(X \\le ${cfg.minSeats - 1}) \\ge ${fmtDE(cfg.alpha, 2)}$.`,
+                        `Test $n = ${nNeed - 1}$: $P(X \\ge ${cfg.minSeats}) \\approx ${fmtDE(pPrev, 4)} < ${fmtDE(cfg.alpha, 2)}$ (noch zu klein).`,
+                        `Test $n = ${nNeed}$: $P(X \\ge ${cfg.minSeats}) \\approx ${fmtDE(pNeed, 4)} \\ge ${fmtDE(cfg.alpha, 2)}$ (erfüllt!).`
+                    ], `Ergebnis: Der Veranstalter benötigt mindestens <strong>${nNeed} Buchungen</strong>.`),
+                    solStep(`d) Überbuchung bei $n = ${cfg.overBook}$ Buchungen`, [
+                        `Mehr Gäste als Plätze bedeutet $X > ${cfg.seats}$.`,
+                        `Gegenereignis: $P(X > ${cfg.seats}) = 1 - P(X \\le ${cfg.seats}) \\approx 1 - ${fmtDE(pOverBase, 4)} = ${fmtDE(pOver, 4)}$.`
+                    ], `Ergebnis: ca. $${fmtDE(pOver * 100, 2)}\\%$.`)
+                ].join('')
             };
         },
 
@@ -127,11 +164,15 @@
             const pA = cfg.pADFCNum / cfg.pADFCDen;
             const pDef = cfg.pDefNum / cfg.pDefDen;
             const pE1 = binomP(cfg.nA, pA, cfg.kA1);
-            const pE2 = 1 - binomCDF(cfg.nA, pA, cfg.kA1 - 1);
-            const pE3 = binomCDF(cfg.nA, pA, cfg.kA3High) - binomCDF(cfg.nA, pA, cfg.kA3Low);
+            const pE2Base = binomCDF(cfg.nA, pA, cfg.kA1 - 1);
+            const pE2 = 1 - pE2Base;
+            const pE3High = binomCDF(cfg.nA, pA, cfg.kA3High);
+            const pE3Low = binomCDF(cfg.nA, pA, cfg.kA3Low);
+            const pE3 = pE3High - pE3Low;
             const nBMinExact = Math.log(1 - cfg.alphaB) / Math.log(1 - pDef);
             const nBMin = Math.ceil(nBMinExact);
-            const pCRes = 1 - binomCDF(cfg.nC, cfg.pC, cfg.kCLess - 1);
+            const pCBase = binomCDF(cfg.nC, cfg.pC, cfg.kCLess - 1);
+            const pCRes = 1 - pCBase;
             const pBig = 1 - cfg.pSmall;
             const pPath1 = cfg.pSmall * cfg.pBikeSmall;
             const pPath2 = cfg.pSmall * (1 - cfg.pBikeSmall);
@@ -181,19 +222,36 @@
                         <li>Ohne Helm ist das Risiko für schwere Verletzungen <strong>${cfg.helmFactor}-mal so hoch</strong> wie mit Helm. Unabhängig davon beträgt das Unfallrisiko bei 20–40-Jährigen nur <strong>${cfg.agePct}%</strong> des Risikos von 10–15-jährigen Kindern. Um wie viel Prozent ist das Risiko für ein 10–15-jähriges Kind ohne Helm höher als für eine 20–40-jährige Person mit Helm?</li>
                     </ol>
                 `,
-                solution: `
-                    <p><strong>a) Umfrage ($n = ${cfg.nA}, p = \\frac{${cfg.pADFCNum}}{${cfg.pADFCDen}}$):</strong><br>
-                    (1) $P(X = ${cfg.kA1}) \\approx ${fmtDE(pE1, 4)}$ · (2) $P(X \\ge ${cfg.kA1}) \\approx ${fmtDE(pE2, 4)}$ · (3) $P(${cfg.kA3Low + 1} \\le X \\le ${cfg.kA3High}) \\approx ${fmtDE(pE3, 4)}$.</p>
-                    <p><strong>b) Kontrollen:</strong><br>
-                    (1) Das Histogramm zeigt die Wahrscheinlichkeitsverteilung der Anzahl $X$ mangelhafter Fahrräder bei ${cfg.nB} Kontrollen (Erwartungswert $\\mu = ${fmtDE(cfg.nB * pDef, 1)}$ als höchster Balken).<br>
-                    (2) Bei größerem $n$ wandert das Maximum $\\mu = n \\cdot p$ nach rechts, die Verteilung wird breiter ($\\sigma = \\sqrt{np(1-p)}$ wächst) und die Balken werden flacher.<br>
-                    (3) $1 - \\left(1 - \\frac{${cfg.pDefNum}}{${cfg.pDefDen}}\\right)^n \\ge ${fmtDE(cfg.alphaB, 2)} \\implies n \\ge ${fmtDE(nBMinExact, 2)} \\implies$ mindestens <strong>$n = ${nBMin}$ Fahrräder</strong>.</p>
-                    <p><strong>c) Irrtumswahrscheinlichkeit:</strong> $P(X > ${cfg.kCLess - 1}) = 1 - P(X \\le ${cfg.kCLess - 1}) \\approx ${fmtDE(pCRes, 4)}$ ($\\approx ${fmtDE(pCRes * 100, 1)}\\%$). Dies ist die Wahrscheinlichkeit, dass die Polizei die Kontrollen <em>nicht</em> reduziert, obwohl die Mängelquote tatsächlich auf ${Math.round(cfg.pC * 100)}% gesunken ist.</p>
-                    <p><strong>d) Baumdiagramm &amp; Gesamtwahrscheinlichkeit:</strong><br>
-                    (1) Pfade: $P(K \\cap F) \\approx ${fmtDE(pPath1, 4)}$, $P(K \\cap \\bar{F}) \\approx ${fmtDE(pPath2, 4)}$, $P(G \\cap F) \\approx ${fmtDE(pPath3, 4)}$, $P(G \\cap \\bar{F}) \\approx ${fmtDE(pPath4, 4)}$.<br>
-                    (2) $P(F) = ${fmtDE(pPath1, 4)} + ${fmtDE(pPath3, 4)} \\approx ${fmtDE(pBikeTotal, 4)}$ ($\\approx ${fmtDE(pBikeTotal * 100, 2)}\\%$).</p>
-                    <p><strong>e) Risikovergleich:</strong> Sei $r$ das Risiko eines 10–15-jährigen Kindes mit Helm. Kind ohne Helm: $${cfg.helmFactor}r$; 20–40-Jährige mit Helm: $${fmtDE(cfg.agePct / 100, 2)}r$. Verhältnis: $\\frac{${cfg.helmFactor}}{${fmtDE(cfg.agePct / 100, 2)}} \\approx ${fmtDE(riskRatio, 4)} \\implies$ um rund <strong>${fmtDE(riskPctHigher, 1)}% höher</strong>.</p>
-                `
+                solution: [
+                    solStep(`a) Umfrage ($X \\sim B_{${cfg.nA}; \\frac{${cfg.pADFCNum}}{${cfg.pADFCDen}}}$)`, [
+                        `(1) Punktwahrscheinlichkeit: $P(X = ${cfg.kA1}) = \\binom{${cfg.nA}}{${cfg.kA1}} \\cdot (\\frac{${cfg.pADFCNum}}{${cfg.pADFCDen}})^{${cfg.kA1}} \\cdot (\\frac{${cfg.pADFCDen - cfg.pADFCNum}}{${cfg.pADFCDen}})^{${cfg.nA - cfg.kA1}} \\approx ${fmtDE(pE1, 4)}$`,
+                        `(2) Gegenereignis: $P(X \\ge ${cfg.kA1}) = 1 - P(X \\le ${cfg.kA1 - 1}) \\approx 1 - ${fmtDE(pE2Base, 4)} = ${fmtDE(pE2, 4)}$`,
+                        `(3) Intervall („mehr als ${cfg.kA3Low}“ startet bei ${cfg.kA3Low + 1}): $P(${cfg.kA3Low + 1} \\le X \\le ${cfg.kA3High}) = P(X \\le ${cfg.kA3High}) - P(X \\le ${cfg.kA3Low}) \\approx ${fmtDE(pE3High, 4)} - ${fmtDE(pE3Low, 4)} = ${fmtDE(pE3, 4)}$`
+                    ]),
+                    solStep('b) Polizeikontrollen &amp; Drei-Mal-Mindestens', [
+                        `(1) Das Histogramm zeigt die Wahrscheinlichkeitsverteilung der Anzahl $X$ mangelhafter Fahrräder unter ${cfg.nB} kontrollierten Rädern. Der höchste Balken liegt am Erwartungswert $\\mu = ${cfg.nB} \\cdot \\frac{${cfg.pDefNum}}{${cfg.pDefDen}} = ${fmtDE(cfg.nB * pDef, 1)}$.`,
+                        `(2) Wächst $n$, so wandert $\\mu = n \\cdot p$ nach rechts, die Streuung $\\sigma = \\sqrt{np(1-p)}$ wird größer (Verteilung breiter) und die einzelnen Balken werden flacher.`,
+                        `(3) Ansatz: $1 - \\left(\\frac{${cfg.pDefDen - cfg.pDefNum}}{${cfg.pDefDen}}\\right)^n \\ge ${fmtDE(cfg.alphaB, 2)} \\iff \\left(\\frac{${cfg.pDefDen - cfg.pDefNum}}{${cfg.pDefDen}}\\right)^n \\le ${fmtDE(1 - cfg.alphaB, 2)}$`,
+                        `Logarithmieren (Vorzeichenwechsel wegen $\\ln < 0$!): $n \\ge \\frac{\\ln(${fmtDE(1 - cfg.alphaB, 2)})}{\\ln(${cfg.pDefDen - cfg.pDefNum}/${cfg.pDefDen})} \\approx ${fmtDE(nBMinExact, 2)} \\implies n = ${nBMin}$.`
+                    ], `Ergebnis zu (3): Mindestens <strong>$n = ${nBMin}$ Fahrräder</strong> müssen kontrolliert werden.`),
+                    solStep(`c) Berechnung &amp; Deutung von $P(X > ${cfg.kCLess - 1})$`, [
+                        `Parameter: $n = ${cfg.nC}, \\; p = ${fmtDE(cfg.pC, 2)}$.`,
+                        `$P(X > ${cfg.kCLess - 1}) = 1 - P(X \\le ${cfg.kCLess - 1}) \\approx 1 - ${fmtDE(pCBase, 4)} = ${fmtDE(pCRes, 4)}$ ($\\approx ${fmtDE(pCRes * 100, 1)}\\%$).`,
+                        `Bedeutung: Dies ist die Wahrscheinlichkeit, dass mindestens ${cfg.kCLess} mangelhafte Räder gefunden werden und die Polizei ihre Kontrollen <em>nicht</em> reduziert, obwohl die tatsächliche Mängelquote bereits auf ${Math.round(cfg.pC * 100)}% gesunken ist.`
+                    ]),
+                    solStep('d) Baumdiagramm &amp; Gesamtwahrscheinlichkeit', [
+                        `1. Stufe: $P(K) = ${fmtDE(cfg.pSmall, 3)}$ (unter 20.000 EW) und $P(G) = 1 - ${fmtDE(cfg.pSmall, 3)} = ${fmtDE(pBig, 3)}$ (über 20.000 EW).`,
+                        `(1) Die 4 Pfade (1. Pfadregel):<br>• $P(K \\cap F) = ${fmtDE(cfg.pSmall, 3)} \\cdot ${fmtDE(cfg.pBikeSmall, 3)} \\approx ${fmtDE(pPath1, 4)}$<br>• $P(K \\cap \\bar{F}) = ${fmtDE(cfg.pSmall, 3)} \\cdot ${fmtDE(1 - cfg.pBikeSmall, 3)} \\approx ${fmtDE(pPath2, 4)}$<br>• $P(G \\cap F) = ${fmtDE(pBig, 3)} \\cdot ${fmtDE(cfg.pBikeBig, 3)} \\approx ${fmtDE(pPath3, 4)}$<br>• $P(G \\cap \\bar{F}) = ${fmtDE(pBig, 3)} \\cdot ${fmtDE(1 - cfg.pBikeBig, 3)} \\approx ${fmtDE(pPath4, 4)}$`,
+                        `(2) 2. Pfadregel: $P(F) = P(K \\cap F) + P(G \\cap F) \\approx ${fmtDE(pPath1, 4)} + ${fmtDE(pPath3, 4)} = ${fmtDE(pBikeTotal, 4)}$.`
+                    ], `Ergebnis zu (2): ca. $${fmtDE(pBikeTotal * 100, 2)}\\%$ nutzen regelmäßig das Fahrrad.`),
+                    solStep('e) Prozentualer Risikovergleich', [
+                        `Sei $r$ das Risiko eines 10–15-jährigen Kindes <em>mit</em> Helm.`,
+                        `Kind <em>ohne</em> Helm: $r_1 = ${cfg.helmFactor} \\cdot r$.`,
+                        `20–40-Jährige Person <em>mit</em> Helm: $r_2 = ${fmtDE(cfg.agePct / 100, 2)} \\cdot r$.`,
+                        `Verhältnis bilden: $\\frac{r_1}{r_2} = \\frac{${cfg.helmFactor}r}{${fmtDE(cfg.agePct / 100, 2)}r} = \\frac{${cfg.helmFactor}}{${fmtDE(cfg.agePct / 100, 2)}} \\approx ${fmtDE(riskRatio, 4)}$.`,
+                        `Prozentuale Erhöhung: $(${fmtDE(riskRatio, 4)} - 1) \\cdot 100\\% \\approx ${fmtDE(riskPctHigher, 1)}\\%$.`
+                    ], `Ergebnis: Das Risiko ist um rund <strong>${fmtDE(riskPctHigher, 1)}% höher</strong>.`)
+                ].join('')
             };
         },
 
@@ -208,8 +266,13 @@
                 ]);
             const calcStats = (vals, freqs, n) => {
                 const mu = vals.reduce((s, v, i) => s + v * freqs[i], 0) / n;
-                const vr = vals.reduce((s, v, i) => s + Math.pow(v - mu, 2) * freqs[i], 0) / n;
-                return { mu, vr, sig: Math.sqrt(vr) };
+                const sqSum = vals.reduce((s, v, i) => s + Math.pow(v - mu, 2) * freqs[i], 0);
+                const vr = sqSum / n;
+                const sqTerms = vals
+                    .map((v, i) => (freqs[i] > 0 && v !== mu) ? `${freqs[i]} \\cdot (${v - mu})^2` : null)
+                    .filter(Boolean)
+                    .join(' + ');
+                return { mu, sqSum, vr, sig: Math.sqrt(vr), sqTerms };
             };
             const stA = calcStats(cfg.vals, cfg.freqA, cfg.n);
             const stB = calcStats(cfg.vals, cfg.freqB, cfg.n);
@@ -239,11 +302,22 @@
                     ${makeTbl('Maschine B', cfg.freqB)}
                     <p class="mt-2">Beurteile mithilfe der obigen Tabellen, welche der beiden Maschinen besser arbeitet. Berechne dazu jeweils den Erwartungswert und die Standardabweichung der Daten.</p>
                 `,
-                solution: `
-                    <p><strong>Maschine A:</strong> $E(X_A) = ${fmtDE(stA.mu, 2)}\\text{ ml}$, $\\operatorname{Var}(X_A) = ${fmtDE(stA.vr, 2)}$, $\\sigma_A = \\sqrt{${fmtDE(stA.vr, 2)}} \\approx \\mathbf{${fmtDE(stA.sig, 2)}\\text{ ml}}$.</p>
-                    <p><strong>Maschine B:</strong> $E(X_B) = ${fmtDE(stB.mu, 2)}\\text{ ml}$, $\\operatorname{Var}(X_B) = ${fmtDE(stB.vr, 2)}$, $\\sigma_B = \\sqrt{${fmtDE(stB.vr, 2)}} \\approx \\mathbf{${fmtDE(stB.sig, 2)}\\text{ ml}}$.</p>
-                    <p><strong>Beurteilung:</strong> Beide Maschinen treffen im Mittel exakt den Sollwert von $${cfg.target}\\text{ ml}$. <strong>${better}</strong> besitzt jedoch die deutlich kleinere Standardabweichung und füllt daher gleichmäßiger bzw. präziser ab.</p>
-                `
+                solution: [
+                    solStep('1. Kennwerte für Maschine A ($n = ' + cfg.n + '$)', [
+                        `Erwartungswert: $E(X_A) = \\frac{1}{${cfg.n}} \\sum h_i \\cdot x_i = \\frac{${cfg.target * cfg.n}}{${cfg.n}} = ${fmtDE(stA.mu, 2)}\\text{ ml}$.`,
+                        `Varianz: $\\operatorname{Var}(X_A) = \\frac{1}{${cfg.n}} \\big(${stA.sqTerms}\\big) = \\frac{${stA.sqSum}}{${cfg.n}} = ${fmtDE(stA.vr, 2)}$.`,
+                        `Standardabweichung: $\\sigma_A = \\sqrt{${fmtDE(stA.vr, 2)}} \\approx \\mathbf{${fmtDE(stA.sig, 2)}\\text{ ml}}$.`
+                    ]),
+                    solStep('2. Kennwerte für Maschine B ($n = ' + cfg.n + '$)', [
+                        `Erwartungswert: $E(X_B) = \\frac{1}{${cfg.n}} \\sum h_i \\cdot x_i = \\frac{${cfg.target * cfg.n}}{${cfg.n}} = ${fmtDE(stB.mu, 2)}\\text{ ml}$.`,
+                        `Varianz: $\\operatorname{Var}(X_B) = \\frac{1}{${cfg.n}} \\big(${stB.sqTerms}\\big) = \\frac{${stB.sqSum}}{${cfg.n}} = ${fmtDE(stB.vr, 2)}$.`,
+                        `Standardabweichung: $\\sigma_B = \\sqrt{${fmtDE(stB.vr, 2)}} \\approx \\mathbf{${fmtDE(stB.sig, 2)}\\text{ ml}}$.`
+                    ]),
+                    solStep('3. Beurteilung im Vergleich', [
+                        `Beide Maschinen treffen im Durchschnitt exakt den Sollwert von $${cfg.target}\\text{ ml}$.`,
+                        `Vergleich der Streuung: $\\sigma_A \\approx ${fmtDE(stA.sig, 2)}\\text{ ml}$ gegenüber $\\sigma_B \\approx ${fmtDE(stB.sig, 2)}\\text{ ml}$.`
+                    ], `Fazit: <strong>${better}</strong> arbeitet besser, da sie die kleinere Standardabweichung hat und damit deutlich gleichmäßiger abfüllt.`)
+                ].join('')
             };
         },
 
@@ -285,13 +359,24 @@
                         </li>
                     </ol>
                 `,
-                solution: `
-                    <p><strong>a) Bernoulli-Kette:</strong> Jeder Wurf hat genau zwei Ausgänge (Treffer / kein Treffer), die Würfe sind stochastisch unabhängig und die Trefferwahrscheinlichkeit $p = \\frac{1}{${cfg.pDen}}$ bleibt konstant.</p>
-                    <p><strong>b) Heiners Argumentation:</strong> Aus der Abbildung liest man ab: $F_{${cfg.n}; 1/${cfg.pDen}}(${cfg.kHeiner - 1}) \\approx ${fmtDE(fPrev, 4)} < 0{,}95$, aber $F_{${cfg.n}; 1/${cfg.pDen}}(${cfg.kHeiner}) \\approx ${fmtDE(fHeiner, 4)} > 0{,}95$. Damit beträgt die Wahrscheinlichkeit, bei einem intakten Würfel mehr als ${cfg.kHeiner} Treffer zu werfen, $P(X > ${cfg.kHeiner}) \\approx ${fmtDE((1 - fHeiner) * 100, 2)}\\% < 5\\%$.</p>
-                    <p><strong>c) Annikas Vorschlag ($k \\le ${cfg.kAnnika}$):</strong><br>
-                    1. Bei $k = ${cfg.kAnnika}$ ist $F_{${cfg.n}; 1/${cfg.pDen}}(${cfg.kAnnika}) \\approx ${fmtDE(fAnnikaGood, 5)}$, also wird ein guter Würfel fast nie fälschlich aussortiert.<br>
-                    2. Für den beschädigten Würfel ($p = \\frac{1}{${cfg.pBadDen}}$) gilt jedoch $F_{${cfg.n}; 1/${cfg.pBadDen}}(${cfg.kAnnika}) \\approx ${fmtDE(fAnnikaBad, 4)}$ ($\\approx ${fmtDE(fAnnikaBad * 100, 1)}\\%$). Der Test würde also fast jeden beschädigten Würfel trotzdem als „gut“ durchwinken – er ist unbrauchbar.</p>
-                `
+                solution: [
+                    solStep('a) Begründung der Bernoulli-Kette', [
+                        `1. Zwei Ausgänge pro Wurf: Treffer (${cfg.pDen === 6 ? '6' : 'Trefferseite'}) oder kein Treffer.`,
+                        `2. Unabhängigkeit: Das Ergebnis eines Wurfs beeinflusst keinen anderen Wurf.`,
+                        `3. Konstante Trefferwahrscheinlichkeit: Bei einem intakten Würfel gilt stets $p = \\frac{1}{${cfg.pDen}}$ bei $n = ${cfg.n}$ Würfen.`
+                    ]),
+                    solStep('b) Heiners Argumentation an der 95%-Linie', [
+                        `Gesucht ist der erste Balken, der die rote $0{,}95$-Grenze überschreitet:`,
+                        `Bei $k = ${cfg.kHeiner - 1}$: $F_{${cfg.n}; 1/${cfg.pDen}}(${cfg.kHeiner - 1}) \\approx ${fmtDE(fPrev, 4)} < 0{,}95$ (Irrtumswahrscheinlichkeit $> 5\\%$).`,
+                        `Bei $k = ${cfg.kHeiner}$: $F_{${cfg.n}; 1/${cfg.pDen}}(${cfg.kHeiner}) \\approx ${fmtDE(fHeiner, 4)} > 0{,}95$.`,
+                        `Damit gilt für den Fehler 1. Art: $P(X > ${cfg.kHeiner}) = 1 - ${fmtDE(fHeiner, 4)} \\approx ${fmtDE((1 - fHeiner) * 100, 2)}\\% < 5\\%$.`
+                    ], `Fazit: Ab $k = ${cfg.kHeiner}$ wird ein intakter Würfel mit weniger als $5\\%$ Wahrscheinlichkeit fälschlich aussortiert.`),
+                    solStep(`c) Annikas Vorschlag ($k \\le ${cfg.kAnnika}$)`, [
+                        `1. Annikas Gedanke: Für einen guten Würfel gilt $F_{${cfg.n}; 1/${cfg.pDen}}(${cfg.kAnnika}) \\approx ${fmtDE(fAnnikaGood, 5)}$ – die Gefahr, einen guten Würfel abzulehnen, sinkt auf nahezu $0\\%$.`,
+                        `2. Gegenprobe mit beschädigtem Würfel ($p = \\frac{1}{${cfg.pBadDen}}$): $F_{${cfg.n}; 1/${cfg.pBadDen}}(${cfg.kAnnika}) \\approx ${fmtDE(fAnnikaBad, 4)}$ ($\\approx ${fmtDE(fAnnikaBad * 100, 1)}\\%$).`,
+                        `Konsequenz: Selbst ein deutlich manipulierter Würfel würde in rund $${fmtDE(fAnnikaBad * 100, 1)}\\%$ der Fälle fälschlich als „gut“ durchgewinkt (riesiger Fehler 2. Art).`
+                    ], `Fazit: Annikas Grenze ist viel zu hoch – der Test erkennt defekte Würfel fast nie.`)
+                ].join('')
             };
         },
 
@@ -325,12 +410,13 @@
             const ans1 = lbl1[list1.findIndex(x => x.ok)];
             const ans2 = lbl2[list2.findIndex(x => x.ok)];
 
-            // Dynamische Begründung für Teil 2 (passt sowohl fürs Original als auch für jede Variation!)
+            const mu1 = cfg.n1 * cfg.p1;
+            const kPeak1 = Math.round(mu1);
             const mu2 = cfg.n2 * cfg.p2;
             const largerNDistractor = cfg.d2.find(d => !d.ok && d.n > cfg.n2);
-            const distractorNote = largerNDistractor
-                ? ` (im Gegensatz zu $n = ${largerNDistractor.n}, p \\approx ${fmtDE(largerNDistractor.p, 2)}$, das zwar denselben Peak bei $k = ${Math.round(mu2)}$ hat, aber noch Balken bis $k = ${largerNDistractor.n}$ besitzt)`
-                : '';
+            const distractorStep = largerNDistractor
+                ? `Maximaler $k$-Wert: Da $n = ${cfg.n2}$, darf für $k > ${cfg.n2}$ kein Balken existieren (Ausschluss des Diagramms mit $n = ${largerNDistractor.n}, \\; p \\approx ${fmtDE(largerNDistractor.p, 2)}$, das zwar denselben Peak bei $k = ${Math.round(mu2)}$ hat, aber bis $k = ${largerNDistractor.n}$ reicht).`
+                : `Maximaler $k$-Wert: Für $k > ${cfg.n2}$ gibt es keine Balken.`;
 
             const grid1 = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-2">${list1.map((c, i) => createHistogramSVG(c.n, c.p, lbl1[i], 13)).join('')}</div>`;
             const grid2 = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-2">${list2.map((c, i) => createHistogramSVG(c.n, c.p, lbl2[i], 12)).join('')}</div>`;
@@ -350,10 +436,18 @@
                     <p class="mt-4"><strong>Teil 2:</strong> Welches der folgenden Diagramme gehört zu einer Binomialverteilung mit <strong>$n = ${cfg.n2}$</strong> Versuchen und einer Erfolgswahrscheinlichkeit von <strong>$p = ${fmtDE(cfg.p2, 2)}$</strong>? Begründe deine Wahl (achte auf $\\mu$, Symmetrie und maximalen $k$-Wert):</p>
                     ${grid2}
                 `,
-                solution: `
-                    <p><strong>Teil 1:</strong> $\\mu = n \\cdot p = ${cfg.n1} \\cdot ${fmtDE(cfg.p1, 2)} = ${fmtDE(cfg.n1 * cfg.p1, 2)}$ $\\implies$ das Maximum liegt bei $k = ${Math.round(cfg.n1 * cfg.p1)}$ mit $P(X = ${Math.round(cfg.n1 * cfg.p1)}) \\approx ${fmtDE(binomP(cfg.n1, cfg.p1, Math.round(cfg.n1 * cfg.p1)), 2)}$. Richtig ist <strong>${ans1}</strong>.</p>
-                    <p><strong>Teil 2:</strong> $\\mu = ${cfg.n2} \\cdot ${fmtDE(cfg.p2, 2)} = ${fmtDE(mu2, 2)}$, die Verteilung ist wegen $p \\ne 0{,}5$ <em>nicht</em> symmetrisch und besitzt keine Balken für $k > ${cfg.n2}$${distractorNote}. Richtig ist <strong>${ans2}</strong>.</p>
-                `
+                solution: [
+                    solStep(`Teil 1 ($n = ${cfg.n1}, \\; p = ${fmtDE(cfg.p1, 2)}$)`, [
+                        `1. Erwartungswert (Peak): $\\mu = n \\cdot p = ${cfg.n1} \\cdot ${fmtDE(cfg.p1, 2)} = ${fmtDE(mu1, 2)} \\implies$ höchster Balken bei $k = ${kPeak1}$.`,
+                        `2. Höhe des höchsten Balkens: $P(X = ${kPeak1}) \\approx ${fmtDE(binomP(cfg.n1, cfg.p1, kPeak1), 2)}$.`,
+                        `3. Symmetrie &amp; Spannweite: Wegen $p = ${fmtDE(cfg.p1, 2)}$ ist die Verteilung ${cfg.p1 > 0.5 ? 'linksschief' : 'rechtsschief'} und endet spätestens bei $k = ${cfg.n1}$.`
+                    ], `Ergebnis: Richtig ist <strong>${ans1}</strong>.`),
+                    solStep(`Teil 2 ($n = ${cfg.n2}, \\; p = ${fmtDE(cfg.p2, 2)}$)`, [
+                        `1. Erwartungswert: $\\mu = ${cfg.n2} \\cdot ${fmtDE(cfg.p2, 2)} = ${fmtDE(mu2, 2)}$ (schließt das symmetrische Diagramm mit $p = 0{,}5$ und Peak bei $k = 5$ aus).`,
+                        `2. Symmetrie: Da $p = ${fmtDE(cfg.p2, 2)} \\ne 0{,}5$, ist die Verteilung <em>nicht</em> symmetrisch.`,
+                        `3. ${distractorStep}`
+                    ], `Ergebnis: Richtig ist <strong>${ans2}</strong>.`)
+                ].join('')
             };
         },
 
@@ -368,7 +462,6 @@
                     { L: 6, H: 2, B: 3.5 }
                 ]);
             const { L, H, B } = cfg;
-            // Skaliere mit 2 bei halbzahligem H, damit immer exakte gekürzte Brüche entstehen
             const scale = Number.isInteger(H) ? 1 : 2;
             const aNum = Math.round(-2 * H * scale);
             const aDen = Math.pow(L, 3) * scale;
@@ -382,6 +475,8 @@
 
             const aTex = fracLatex(aNum, aDen);
             const bTex = fracLatex(bNum, bDen);
+            const aIntTex = fracLatex(aNum, 4 * aDen);
+            const bIntTex = fracLatex(bNum, 3 * bDen);
 
             return {
                 key: 'win_skaterampe',
@@ -406,16 +501,32 @@
                         <li>Ein Planer möchte die Rampe stattdessen mit einer quadratischen Funktion beschreiben, die dieselben Übergangsbedingungen am Beginn und am Ende erfüllt. Zeige, dass dies nicht möglich ist.</li>
                     </ol>
                 `,
-                solution: `
-                    <p><strong>a) Bedingungen &amp; Rekonstruktion:</strong><br>
-                    (1) $f(0) = 0, \\; f'(0) = 0, \\; f(${L}) = ${fmtDE(H, 1)}, \\; f'(${L}) = 0$.<br>
-                    (2) Aus $f(0)=0$ und $f'(0)=0$ folgt $d = 0, \\; c = 0$. Das LGS für $a, b$ liefert $f(x) = ${aTex}x^3 + ${bTex}x^2$.</p>
-                    <p><strong>b) Größte Steigung &amp; Punktsymmetrie:</strong><br>
-                    (1) $f''(x) = 0 \\implies x = ${fmtDE(xW, 1)}\\text{ m}$ (Maximum von $f'$ wegen $f'''(${fmtDE(xW, 1)}) < 0$). $f'(${fmtDE(xW, 1)}) = ${fmtDE(mMax, 4)} = \\mathbf{${fmtDE(mPct, 1)}\\%}$.<br>
-                    (2) Zu zeigen: $f(${fmtDE(xW, 1)} + h) + f(${fmtDE(xW, 1)} - h) = 2 \\cdot ${fmtDE(yW, 2)} = ${fmtDE(H, 1)}$. Beim Ausmultiplizieren heben sich alle $h^3$- und $h$-Terme sowie die $h^2$-Terme exakt weg, sodass stets $${fmtDE(H, 1)}$ übrig bleibt.</p>
-                    <p><strong>c) Betonvolumen:</strong> Querschnittsfläche $A = \\int_0^{${L}} f(x)\\,dx = ${fmtDE(area, 2)}\\text{ m}^2 \\implies V = ${fmtDE(B, 1)}\\text{ m} \\cdot ${fmtDE(area, 2)}\\text{ m}^2 = \\mathbf{${fmtDE(vol, 2)}\\text{ m}^3}$.</p>
-                    <p><strong>d) Unmöglichkeit für Grad 2:</strong> Ansatz $g(x) = px^2 + qx + r$. Aus $g(0)=0$ und $g'(0)=0$ folgt $r=q=0$, also $g(x) = px^2$. Aus $g'(${L}) = ${2 * L}p = 0$ folgt $p = 0 \\implies g(x) = 0$, was im Widerspruch zu $g(${L}) = ${fmtDE(H, 1)} \\ne 0$ steht.</p>
-                `
+                solution: [
+                    solStep('a) Bedingungen &amp; Rekonstruktion', [
+                        `Ansatz Grad 3: $f(x) = ax^3 + bx^2 + cx + d$, Ableitung $f'(x) = 3ax^2 + 2bx + c$.`,
+                        `(1) Die 4 Übergangsbedingungen:<br>• Sprungfrei am Boden: $f(0) = 0$<br>• Knickfrei am Boden: $f'(0) = 0$<br>• Sprungfrei an Plattform: $f(${L}) = ${fmtDE(H, 1)}$<br>• Knickfrei an Plattform: $f'(${L}) = 0$`,
+                        `(2) Aus $f(0) = 0$ folgt $d = 0$; aus $f'(0) = 0$ folgt $c = 0$. Es bleibt $f(x) = ax^3 + bx^2$.`,
+                        `LGS für $a, b$: (I) $${Math.pow(L, 3)}a + ${L * L}b = ${fmtDE(H, 1)}$ und (II) $${3 * L * L}a + ${2 * L}b = 0 \\implies b = -${fmtDE(1.5 * L, 1)}a$.`,
+                        `In (I) einsetzen: $${Math.pow(L, 3)}a - ${fmtDE(1.5 * Math.pow(L, 3), 1)}a = -${fmtDE(0.5 * Math.pow(L, 3), 1)}a = ${fmtDE(H, 1)} \\implies a = ${aTex}$ und $b = ${bTex}$.`
+                    ], `Ergebnis: $f(x) = ${aTex}x^3 + ${bTex}x^2$.`),
+                    solStep('b) Größte Steigung &amp; Punktsymmetrie', [
+                        `(1) Ableitungen: $f'(x) = ${fracLatex(3 * aNum, aDen)}x^2 + ${fracLatex(2 * bNum, bDen)}x$, $\\; f''(x) = ${fracLatex(6 * aNum, aDen)}x + ${fracLatex(2 * bNum, bDen)}$.`,
+                        `Wendestelle über $f''(x) = 0$: $x_W = ${fmtDE(xW, 1)}\\text{ m}$ (Maximum von $f'$, da $f'''(${fmtDE(xW, 1)}) = ${fracLatex(6 * aNum, aDen)} < 0$).`,
+                        `Steigung einsetzen: $f'(${fmtDE(xW, 1)}) = ${fmtDE(mMax, 4)} = \\mathbf{${fmtDE(mPct, 1)}\\%}$.`,
+                        `(2) Punktsymmetrie zu $W(${fmtDE(xW, 1)} \\mid ${fmtDE(yW, 2)})$: Zu zeigen ist $f(${fmtDE(xW, 1)} + h) + f(${fmtDE(xW, 1)} - h) = 2 \\cdot ${fmtDE(yW, 2)} = ${fmtDE(H, 1)}$ (oder alternativ $g(h) = f(h + ${fmtDE(xW, 1)}) - ${fmtDE(yW, 2)}$ besitzt nur ungerade Potenzen von $h$). Beim Ausmultiplizieren kürzen sich alle $h^3$-, $h^2$- und $h$-Terme vollständig heraus, sodass stets $${fmtDE(H, 1)}$ übrig bleibt ✓.`
+                    ], `Ergebnis: Maximale Steigung $${fmtDE(mPct, 1)}\\%$ bei $x = ${fmtDE(xW, 1)}\\text{ m}$; Punktsymmetrie nachgewiesen.`),
+                    solStep('c) Betonvolumen berechnen', [
+                        `Stammfunktion: $F(x) = ${aIntTex}x^4 + ${bIntTex}x^3$.`,
+                        `Querschnittsfläche: $A = \\int_0^{${L}} f(x)\\,dx = F(${L}) - F(0) = ${fmtDE(-0.5 * L * H, 2)} + ${fmtDE(L * H, 2)} = ${fmtDE(area, 2)}\\text{ m}^2$.`,
+                        `Prisma-Volumen ($V = A \\cdot \\text{Breite}$): $V = ${fmtDE(area, 2)}\\text{ m}^2 \\cdot ${fmtDE(B, 1)}\\text{ m} = ${fmtDE(vol, 2)}\\text{ m}^3$.`
+                    ], `Ergebnis: Das Betonvolumen beträgt <strong>$${fmtDE(vol, 2)}\\text{ m}^3$</strong>.`),
+                    solStep('d) Nachweis: Quadratische Funktion ist unmöglich', [
+                        `Ansatz Grad 2: $g(x) = px^2 + qx + r$ mit $g'(x) = 2px + q$.`,
+                        `Aus $g(0) = 0$ folgt $r = 0$; aus $g'(0) = 0$ folgt $q = 0 \\implies g(x) = px^2$.`,
+                        `Knickfreier Übergang oben: $g'(${L}) = ${2 * L}p = 0 \\implies p = 0 \\implies g(x) = 0$.`,
+                        `Widerspruch: Dann wäre $g(${L}) = 0 \\ne ${fmtDE(H, 1)}$ (Plattformhöhe wird nicht erreicht).`
+                    ], `Ergebnis: Eine quadratische Funktion kann nicht alle vier Bedingungen gleichzeitig erfüllen.`)
+                ].join('')
             };
         }
     };

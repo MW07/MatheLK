@@ -174,6 +174,15 @@
         el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
+    /** Baut einen übersichtlichen, kleinschrittigen Lösungsblock */
+    function solStep(title, steps, result = '') {
+        const listHTML = steps && steps.length
+            ? `<ul class="sol-steps-list">${steps.map(s => `<li>${s}</li>`).join('')}</ul>`
+            : '';
+        const resHTML = result ? `<div class="sol-result">${result}</div>` : '';
+        return `<div class="sol-step"><div class="sol-step-title">${title}</div>${listHTML}${resHTML}</div>`;
+    }
+
     MT.utils = {
         randInt,
         pick,
@@ -188,6 +197,7 @@
         binomP,
         binomCDF,
         renderMathString,
-        showToast
+        showToast,
+        solStep
     };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

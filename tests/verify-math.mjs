@@ -134,6 +134,7 @@ test('All 8 task generators produce valid tasks, formulas, and LaTeX', () => {
                 }
                 checkLatexDelimiters(task.prompt, `${label} prompt`);
                 checkLatexDelimiters(task.solution, `${label} solution`);
+                assert.ok(task.solution.includes('sol-step'), `Expected structured sol-step blocks in ${label}`);
                 // Regression checks for previously fixed bugs:
                 assert.ok(!/\+ 0\$/.test(task.solution), `Found "+ 0" in ${label}`);
                 assert.ok(!/-1x\^/.test(task.prompt), `Found "-1x^" in ${label}`);
@@ -154,6 +155,7 @@ test('All 7 WIN generators produce valid originals & variations', () => {
         }
         checkLatexDelimiters(orig.prompt, `${key} original prompt`);
         checkLatexDelimiters(orig.solution, `${key} original solution`);
+        assert.ok(orig.solution.includes('sol-step'), `Expected structured sol-step blocks in ${key} original`);
 
         // Variations
         for (let run = 0; run < 30; run++) {
