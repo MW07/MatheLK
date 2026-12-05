@@ -7,6 +7,11 @@
     const MT = (root.MatheTrainer = root.MatheTrainer || {});
     const { renderMathString } = MT.utils;
 
+    function syncSplitPanelScrollLock() {
+        const anyOpen = MT.state.ggbOpen || MT.state.fsOpen;
+        document.documentElement.classList.toggle('split-panel-open', anyOpen);
+    }
+
     function toggleGeoGebra(forceState) {
         const nextState = typeof forceState === 'boolean' ? forceState : !MT.state.ggbOpen;
         if (nextState && MT.state.fsOpen) {
@@ -33,6 +38,7 @@
             btn.classList.remove('ring-2', 'ring-indigo-500');
             btn.setAttribute('aria-expanded', 'false');
         }
+        syncSplitPanelScrollLock();
     }
 
     function toggleGeoGebraExpand() {
@@ -69,6 +75,7 @@
             btn.classList.remove('ring-2', 'ring-amber-500');
             btn.setAttribute('aria-expanded', 'false');
         }
+        syncSplitPanelScrollLock();
     }
 
     function toggleFormelsammlungExpand() {

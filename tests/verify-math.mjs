@@ -172,10 +172,13 @@ test('All 7 WIN generators produce valid originals & variations', () => {
 });
 
 console.log('\n4. Formula Knowledge Base & Formelsammlung');
-test('All 19 formula definitions have balanced LaTeX', () => {
+test('All 20 formula definitions (incl. Nullstellen & whenToUse) have balanced LaTeX', () => {
     const entries = Object.values(MT.FORMULAS);
-    assert.equal(entries.length, 19);
+    assert.equal(entries.length, 20);
+    assert.ok(MT.FORMULAS.nullstellen, 'Expected nullstellen formula entry');
     for (const f of entries) {
+        assert.ok(f.whenToUse && f.whenToUse.length > 20, `Missing whenToUse for FORMULAS.${f.id}`);
+        checkLatexDelimiters(f.whenToUse, `FORMULAS.${f.id}.whenToUse`);
         checkLatexDelimiters(`$$${f.formula}$$`, `FORMULAS.${f.id}.formula`);
         f.steps.forEach((s, i) => checkLatexDelimiters(s, `FORMULAS.${f.id}.steps[${i}]`));
         checkLatexDelimiters(f.example, `FORMULAS.${f.id}.example`);
@@ -203,7 +206,8 @@ test('All inline HTML event handlers exist in js/app.js and all static DOM IDs e
     const handlerMatches = [...allSources.matchAll(/on(?:click|input|change)="([^"]+)"/g)].map(m => m[1]);
     const fnNames = new Set();
     for (const h of handlerMatches) {
-        for (const m of h.matchAll(/\b([a-zA-Z_]\w*)\s*\(/g)) {
+        const withoutStrings = h.replace(/'[^']*'/g, '');
+        for (const m of withoutStrings.matchAll(/\b([a-zA-Z_]\w*)\s*\(/g)) {
             if (!['if', 'window', 'document', 'print', 'getElementById'].includes(m[1])) {
                 fnNames.add(m[1]);
             }

@@ -74,6 +74,7 @@
                             </div>
                             <div class="flex flex-wrap items-center gap-2 no-print">
                                 <button type="button" onclick="toggleAllSolutions('practice-output', this)" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition-colors">Alle Lösungen anzeigen</button>
+                                <button type="button" onclick="exportContainerToPDF('practice-output', '${headerTitle}', '${tasks.length} Aufgaben · ${totalPoints} BE')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition-colors" title="Aufgabenstellung + Lösungen auf Folgeseite als PDF speichern">Als PDF speichern</button>
                                 ${topicVal !== 'allA' ? `<button type="button" onclick="toggleGeoGebra(true)" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition-colors">GeoGebra öffnen</button>` : ''}
                             </div>
                         </div>

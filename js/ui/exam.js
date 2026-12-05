@@ -155,7 +155,7 @@
                             <button type="button" onclick="toggleTimer()" id="exam-timer-btn" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition-colors">Timer starten</button>
                             <button type="button" onclick="resetTimer()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors" title="Timer zurücksetzen">Reset</button>
                             <button type="button" onclick="toggleAllSolutions('exam-output', this)" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors">Alle Lösungen anzeigen</button>
-                            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors">Drucken / PDF</button>
+                            <button type="button" onclick="exportContainerToPDF('exam-output', 'Beispielklausur Mathematik (Analysis & Stochastik)', '${tasks.length} Aufgaben · ${totalPoints} BE · ${mins} Minuten')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors" title="Aufgabenstellung + Lösungen auf Folgeseite als PDF speichern">Als PDF speichern</button>
                         </div>
                     </div>
 

@@ -37,7 +37,7 @@
                     num: 6, part: 'B',
                     title: 'Parabel durch Ursprung: Rekonstruktion, Rechteck-Optimierung & Integral',
                     category: 'Analysis', points: 16,
-                    formulas: ['rekonstruktion', 'gerade_zwei_punkte', 'optimierung', 'schnittpunkte', 'integral_interpretieren'],
+                    formulas: ['rekonstruktion', 'nullstellen', 'gerade_zwei_punkte', 'optimierung', 'schnittpunkte', 'integral_interpretieren'],
                     prompt: `
                         <p>Eine Parabel 2. Grades $f(x) = ax^2 + bx + c$ verläuft durch den Ursprung $O(0 \\mid 0)$ und besitzt ihren Hochpunkt bei $H(${xH} \\mid ${fmtDE(yH, 2)})$.</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
@@ -142,7 +142,7 @@
                     num: 6, part: 'B',
                     title: 'Grad 3 mit T(0|0) & H: Rekonstruktion, Dreieck-Optimierung & Mittelwert',
                     category: 'Analysis', points: 18,
-                    formulas: ['rekonstruktion', 'gerade_zwei_punkte', 'optimierung', 'schnittpunkte', 'integral_interpretieren'],
+                    formulas: ['rekonstruktion', 'nullstellen', 'gerade_zwei_punkte', 'optimierung', 'schnittpunkte', 'integral_interpretieren'],
                     prompt: `
                         <p>Eine ganzrationale Funktion 3. Grades $f(x) = ax^3 + bx^2 + cx + d$ hat einen Tiefpunkt im Ursprung $T(0 \\mid 0)$ und einen Hochpunkt bei $H(${xH} \\mid ${fmtDE(yH, 2)})$.</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
@@ -353,7 +353,7 @@
                     num: 7, part: 'B',
                     title: `Anwendungsaufgabe: Profil ${name} (Grad 3)`,
                     category: 'Analysis', points: 16,
-                    formulas: ['abstand_punkte', 'steigung_tangente', 'flaeche_zwei_funktionen', 'schnittpunkte'],
+                    formulas: ['nullstellen', 'abstand_punkte', 'steigung_tangente', 'flaeche_zwei_funktionen', 'schnittpunkte'],
                     prompt: `
                         <p>Das Höhenprofil ${name} wird für $x \\in [0; 4]$ durch $f(x) = ${fmtDE(a, 2)}x^3 - ${fmtDE(6 * a, 2)}x^2 + ${fmtDE(9 * a, 2)}x$ beschrieben ($1\\text{ LE} = ${scale}\\text{ m}$).</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
@@ -455,7 +455,7 @@
                     num: 7, part: 'B',
                     title: 'Anwendungsaufgabe: Geländequerschnitt & Straße',
                     category: 'Analysis', points: 18,
-                    formulas: ['abstand_punkte', 'steigung_tangente', 'flaeche_zwei_funktionen', 'schnittpunkte'],
+                    formulas: ['nullstellen', 'abstand_punkte', 'steigung_tangente', 'flaeche_zwei_funktionen', 'schnittpunkte'],
                     prompt: `
                         <p>${ctx} wird für $x \\in [0; 7]$ durch $f(x) = -${fmtDE(a, 2)}x^3 + ${fmtDE(9 * a, 2)}x^2 - ${fmtDE(15 * a, 2)}x + ${c}$ modelliert ($1\\text{ LE} = ${scale}\\text{ m}$).</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">

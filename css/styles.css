@@ -119,6 +119,65 @@ html.dark .sol-result {
     background-color: rgba(16, 185, 129, 0.14);
 }
 
+/* Individual Sub-Task Solution Disclosures */
+.sol-item-btn[aria-expanded="true"] .sol-chevron {
+    transform: rotate(180deg);
+}
+
+.sol-item-body {
+    border-top: 1px solid rgba(16, 185, 129, 0.18);
+}
+
+/* Independent Split-Pane Scrolling when GeoGebra or Formelsammlung is open */
+html.split-panel-open[data-layout="pc"],
+html.split-panel-open[data-layout="ipad"] {
+    overflow: hidden;
+}
+
+html.split-panel-open[data-layout="pc"] body,
+html.split-panel-open[data-layout="ipad"] body {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+html.split-panel-open[data-layout="pc"] #app-shell {
+    height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
+    overflow: hidden;
+}
+
+html.split-panel-open[data-layout="ipad"] #app-shell {
+    height: calc(100vh - var(--header-height) - var(--ipad-subnav-height));
+    height: calc(100dvh - var(--header-height) - var(--ipad-subnav-height));
+    overflow: hidden;
+}
+
+html.split-panel-open[data-layout="pc"] #main-content,
+html.split-panel-open[data-layout="ipad"] #main-content {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+html.split-panel-open[data-layout="pc"] .split-tool-panel,
+html.split-panel-open[data-layout="ipad"] .split-tool-panel {
+    position: relative !important;
+    top: 0 !important;
+    height: 100% !important;
+    overflow: hidden;
+}
+
+html.split-panel-open[data-layout="handy"] body {
+    overflow: hidden;
+}
+
+#fs-content {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
 /* Subtle Custom Scrollbars */
 ::-webkit-scrollbar {
     width: 8px;
@@ -516,8 +575,12 @@ html[data-layout="handy"] #toast {
 }
 
 /* ============================================================================
-   PRINT / PDF EXPORT (LIGHT-SAFE EVEN WHEN DARK MODE IS ACTIVE)
+   PRINT / PDF EXPORT (AUFGABENSTELLUNG + LÖSUNGEN AUF FOLGESEITE)
    ============================================================================ */
+#print-sheet {
+    display: none;
+}
+
 @media print {
     .no-print {
         display: none !important;
@@ -526,15 +589,56 @@ html[data-layout="handy"] #toast {
     html,
     body,
     html.dark,
-    html.dark body {
+    html.dark body,
+    html.split-panel-open[data-layout="pc"],
+    html.split-panel-open[data-layout="ipad"],
+    html.split-panel-open[data-layout="pc"] body,
+    html.split-panel-open[data-layout="ipad"] body {
         background: #ffffff !important;
         color: #111827 !important;
+        height: auto !important;
+        overflow: visible !important;
         padding-bottom: 0 !important;
+    }
+
+    /* Wenn #print-sheet aktiv ist, nur das strukturierte PDF-Blatt drucken */
+    body.print-sheet-active > *:not(#print-sheet) {
+        display: none !important;
+    }
+
+    body.print-sheet-active #print-sheet {
+        display: block !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+    }
+
+    #print-sheet .print-solutions-page {
+        break-before: page;
+        page-break-before: always;
+    }
+
+    #print-sheet .sol-step {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    #print-sheet .sol-step-title {
+        color: #0f172a !important;
+    }
+
+    #print-sheet .sol-result {
+        background: #f1f5f9 !important;
+        border-left: 3px solid #334155 !important;
+        color: #0f172a !important;
     }
 
     #app-shell,
     #main-content {
         max-width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
         padding: 0 !important;
         margin: 0 !important;
     }

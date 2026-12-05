@@ -34,7 +34,7 @@
                     num: 1, part: 'A',
                     title: 'Parameter aus Punkt, Stammfunktion & Flächeninhalt (ohne TR)',
                     category: 'Analysis', points: 8,
-                    formulas: ['parameter_bestimmen', 'stammfunktion', 'flaecheninhalt_integral'],
+                    formulas: ['parameter_bestimmen', 'nullstellen', 'stammfunktion', 'flaecheninhalt_integral'],
                     prompt: `
                         <p>Gegeben ist die Funktion $f_a(x) = 3a x^2 + ${c}$ mit dem Parameter $a \\in \\mathbb{R}$. Der Graph von $f_a$ verläuft durch den Punkt $P(${xP} \\mid ${yP})$.</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
@@ -80,7 +80,7 @@
                     num: 1, part: 'A',
                     title: 'Kubische Funktion: Parameter c, Stammfunktion & Integral (ohne TR)',
                     category: 'Analysis', points: 8,
-                    formulas: ['parameter_bestimmen', 'stammfunktion', 'flaecheninhalt_integral'],
+                    formulas: ['parameter_bestimmen', 'nullstellen', 'stammfunktion', 'flaecheninhalt_integral'],
                     prompt: `
                         <p>Gegeben ist die Funktion $f_c(x) = 4x^3 + c$ mit $c > 0$. Der Graph verläuft durch $P(${xP} \\mid ${yP})$.</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
@@ -167,7 +167,7 @@
                     num: 1, part: 'A',
                     title: 'Parabel-Schar: Parameter, Nullstellen & eingeschlossene Fläche (ohne TR)',
                     category: 'Analysis', points: 10,
-                    formulas: ['parameter_bestimmen', 'stammfunktion', 'flaecheninhalt_integral'],
+                    formulas: ['parameter_bestimmen', 'nullstellen', 'stammfunktion', 'flaecheninhalt_integral'],
                     prompt: `
                         <p>Gegeben ist die Funktionenschar $f_a(x) = -a x^2 + ${r2}a$ mit $a > 0$. Der Graph schneidet die $y$-Achse im Punkt $S(0 \\mid ${y0})$.</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
@@ -211,7 +211,7 @@
                     num: 1, part: 'A',
                     title: 'Funktion 3. Grades: Parameter, spezielle Stammfunktion & Fläche (ohne TR)',
                     category: 'Analysis', points: 10,
-                    formulas: ['parameter_bestimmen', 'stammfunktion', 'flaecheninhalt_integral'],
+                    formulas: ['parameter_bestimmen', 'nullstellen', 'stammfunktion', 'flaecheninhalt_integral'],
                     prompt: `
                         <p>Gegeben ist $f_a(x) = 4a x^3 - 3x^2$ ($a \\ge 1$). Der Graph verläuft durch $P(1 \\mid ${y1})$.</p>
                         <ol class="list-[lower-alpha] pl-5 space-y-1.5 mt-2">
