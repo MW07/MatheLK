@@ -54,7 +54,7 @@
 
     function switchTab(tab) {
         MT.state.activeTab = tab;
-        ['practice', 'win', 'exam', 'formulas'].forEach(t => {
+        ['practice', 'win', 'exam', 'quiz', 'formulas'].forEach(t => {
             document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
             const dBtn = document.getElementById(`nav-${t}`);
             const mBtn = document.getElementById(`mnav-${t}`);
@@ -64,11 +64,11 @@
             [dBtn, mBtn, hBtn].forEach(b => b && b.setAttribute('aria-current', active ? 'page' : 'false'));
 
             if (active) {
-                dBtn.className = 'nav-btn whitespace-nowrap px-3 py-1 rounded-md text-[13px] font-medium transition-colors ui-seg-active';
+                dBtn.className = 'nav-btn whitespace-nowrap px-2.5 py-1 rounded-md text-[13px] font-medium transition-colors ui-seg-active';
                 mBtn.className = 'mnav-btn touch-target flex-1 py-2 px-3 rounded-lg text-sm font-medium text-center whitespace-nowrap transition-colors ui-btn-primary';
                 hBtn.className = 'hnav-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold flex flex-col items-center gap-0.5 transition-colors ui-seg-hint';
             } else {
-                dBtn.className = 'nav-btn whitespace-nowrap px-3 py-1 rounded-md text-[13px] font-medium transition-colors ui-seg-inactive';
+                dBtn.className = 'nav-btn whitespace-nowrap px-2.5 py-1 rounded-md text-[13px] font-medium transition-colors ui-seg-inactive';
                 mBtn.className = 'mnav-btn touch-target flex-1 py-2 px-3 rounded-lg text-sm font-medium text-center whitespace-nowrap transition-colors ui-btn-ghost';
                 hBtn.className = 'hnav-btn flex-1 py-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-0.5 transition-colors ui-seg-inactive';
             }
@@ -77,6 +77,7 @@
         if (tab === 'formulas') MT.formulasUI.renderFormulaLibrary();
         if (tab === 'win') MT.win.renderWinTasks();
         if (tab === 'exam') MT.exam.renderExamEmptyState();
+        if (tab === 'quiz') MT.quizUI.ensureQuizInitialized();
     }
 
     function setDifficulty(scope, diff) {
@@ -105,6 +106,12 @@
         toggleSolutionStep: MT.cards.toggleSolutionStep,
         toggleCardSolutions: MT.cards.toggleCardSolutions,
         toggleAllSolutions: MT.cards.toggleAllSolutions,
+        toggleStepHint: MT.cards.toggleStepHint,
+        revealNextHint: MT.cards.revealNextHint,
+        toggleAnswerCheck: MT.cards.toggleAnswerCheck,
+        checkStepAnswer: MT.cards.checkStepAnswer,
+        toggleGeoGebraGuide: MT.cards.toggleGeoGebraGuide,
+        copyGeoGebraCommand: MT.cards.copyGeoGebraCommand,
         exportCardToPDF: MT.cards.exportCardToPDF,
         exportContainerToPDF: MT.cards.exportContainerToPDF,
         generateSingleTask: MT.practice.generateSingleTask,
@@ -119,6 +126,12 @@
         renderFormulaLibrary: () => MT.formulasUI.renderFormulaLibrary(false),
         openFormulaModal: MT.formulasUI.openFormulaModal,
         closeFormulaModal: MT.formulasUI.closeFormulaModal,
+        setQuizTopic: MT.quizUI.setQuizTopic,
+        setQuizMode: MT.quizUI.setQuizMode,
+        startNewQuiz: () => MT.quizUI.startNewQuiz(),
+        retryMissedQuestions: MT.quizUI.retryMissedQuestions,
+        selectQuizOption: MT.quizUI.selectQuizOption,
+        nextQuizQuestion: MT.quizUI.nextQuizQuestion,
         toggleGeoGebra: MT.panels.toggleGeoGebra,
         toggleGeoGebraExpand: MT.panels.toggleGeoGebraExpand,
         toggleFormelsammlung: MT.panels.toggleFormelsammlung,
@@ -157,16 +170,19 @@
         });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key !== 'Escape') return;
-            const modal = document.getElementById('formula-modal');
-            if (modal && !modal.classList.contains('hidden')) {
-                MT.formulasUI.closeFormulaModal();
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('formula-modal');
+                if (modal && !modal.classList.contains('hidden')) {
+                    MT.formulasUI.closeFormulaModal();
+                    return;
+                }
+                if (MT.state.activeLayout === 'handy') {
+                    if (MT.state.ggbOpen) MT.panels.toggleGeoGebra(false);
+                    if (MT.state.fsOpen) MT.panels.toggleFormelsammlung(false);
+                }
                 return;
             }
-            if (MT.state.activeLayout === 'handy') {
-                if (MT.state.ggbOpen) MT.panels.toggleGeoGebra(false);
-                if (MT.state.fsOpen) MT.panels.toggleFormelsammlung(false);
-            }
+            if (MT.quizUI) MT.quizUI.handleQuizKeydown(e);
         });
     }
 })(typeof globalThis !== 'undefined' ? globalThis : window);

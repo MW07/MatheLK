@@ -337,8 +337,152 @@ html.dark table td[class*="bg-slate-"] {
     background-color: var(--bg-subtle);
 }
 
-.sol-item-btn[aria-expanded="true"] .sol-chevron {
+.sol-item-btn[aria-expanded="true"] .sol-chevron,
+.sol-action-pill[aria-expanded="true"] .sol-chevron {
     transform: rotate(180deg);
+}
+
+.sol-item-row {
+    transition: background-color 0.15s ease;
+}
+
+.sol-item-trigger {
+    color: var(--ink-primary);
+}
+
+.sol-action-pill {
+    background-color: var(--bg-subtle);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-hairline);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sol-action-pill:hover {
+    background-color: var(--bg-hover);
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+}
+
+.sol-action-active {
+    background-color: var(--bg-hover);
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+}
+
+.sol-action-solved {
+    background-color: var(--sage-bg);
+    color: var(--tag-stochastik-ink);
+    border-color: var(--sage-border);
+}
+
+.sol-subpanel {
+    background-color: var(--bg-subtle);
+}
+
+/* Calm semantic feedback badges for numeric answer checker */
+.check-fb-exact {
+    background-color: var(--sage-bg);
+    border: 1px solid var(--sage-border);
+    color: var(--tag-stochastik-ink);
+}
+
+.check-fb-near {
+    background-color: #FAF5E8;
+    border: 1px solid #E8D9B5;
+    color: #7C5A10;
+}
+
+html.dark .check-fb-near {
+    background-color: #272219;
+    border: 1px solid #443926;
+    color: #DEC184;
+}
+
+.check-fb-wrong {
+    background-color: #FAF0F0;
+    border: 1px solid #E8CECE;
+    color: #843636;
+}
+
+html.dark .check-fb-wrong {
+    background-color: #271C1C;
+    border: 1px solid #442E2E;
+    color: #DDA0A0;
+}
+
+.trap-bad-label {
+    color: #8F3B3B;
+}
+
+html.dark .trap-bad-label {
+    color: #D99B9B;
+}
+
+.trap-good-label {
+    color: var(--tag-stochastik-ink);
+}
+
+/* ============================================================================
+   KOPFRECHEN-QUIZ OPTIONS (CLEAN EDITORIAL STYLE)
+   ============================================================================ */
+.quiz-opt-default {
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    cursor: pointer;
+}
+
+.quiz-opt-default:hover {
+    background-color: var(--bg-subtle);
+    border-color: var(--ink-muted);
+}
+
+.quiz-opt-key {
+    background-color: var(--bg-subtle);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-hairline);
+}
+
+.quiz-opt-correct {
+    background-color: var(--sage-bg);
+    color: var(--tag-stochastik-ink);
+    border: 1px solid var(--sage-accent);
+}
+
+.quiz-opt-correct .quiz-opt-key {
+    background-color: var(--sage-accent);
+    color: #FFFFFF;
+    border-color: var(--sage-accent);
+}
+
+.quiz-opt-wrong {
+    background-color: #FAF0F0;
+    color: #843636;
+    border: 1px solid #D9A5A5;
+}
+
+html.dark .quiz-opt-wrong {
+    background-color: #271C1C;
+    color: #DDA0A0;
+    border-color: #5C3939;
+}
+
+.quiz-opt-wrong .quiz-opt-key {
+    background-color: #843636;
+    color: #FFFFFF;
+    border-color: #843636;
+}
+
+html.dark .quiz-opt-wrong .quiz-opt-key {
+    background-color: #7A4343;
+    border-color: #7A4343;
+}
+
+.quiz-opt-muted {
+    background-color: var(--bg-subtle);
+    color: var(--ink-muted);
+    border: 1px solid var(--border-hairline);
+    opacity: 0.65;
 }
 
 .sol-item-body {

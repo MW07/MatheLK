@@ -1,11 +1,23 @@
 /* ============================================================================
-   UI Card Builders, Individual Sub-Task Solutions & PDF Export (Editorial UI)
+   UI Card Builders, Hints, Answer Checker, GeoGebra Guides & PDF Export
    ============================================================================ */
 (function (root) {
     'use strict';
 
     const MT = (root.MatheTrainer = root.MatheTrainer || {});
     const { renderMathString, showToast } = MT.utils;
+
+    // In-memory store for per-step numeric targets & GeoGebra commands (avoids exposing answers in DOM attributes)
+    const stepTargetsStore = new Map();
+    const MAX_STORE_SIZE = 400;
+
+    function storeStepTargets(itemId, targets) {
+        if (stepTargetsStore.size >= MAX_STORE_SIZE) {
+            const firstKey = stepTargetsStore.keys().next().value;
+            stepTargetsStore.delete(firstKey);
+        }
+        stepTargetsStore.set(itemId, targets);
+    }
 
     function diffBadge(diff) {
         const map = {
@@ -41,6 +53,84 @@
         }).join('');
     }
 
+    function escapeAttr(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function escapeJsSingle(str) {
+        return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    /* ------------------------------------------------------------------------
+       Feature 5: GeoGebra Command Helper Drawer (Teil B tasks)
+       ------------------------------------------------------------------------ */
+    function buildGeoGebraHelperHTML(task, uid) {
+        const helper = MT.studyHelpers;
+        if (!helper || task.part !== 'B') return { chip: '', drawer: '' };
+        const cmds = helper.getGeoGebraCommandsForTask(task);
+        if (!cmds.length) return { chip: '', drawer: '' };
+
+        const chip = `
+            <button type="button" onclick="toggleGeoGebraGuide('${uid}')" id="ggb-guide-btn-${uid}" aria-expanded="false" aria-controls="ggb-guide-box-${uid}" class="ui-formula-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium">
+                <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z"/></svg>
+                <span>GeoGebra-Befehle</span>
+            </button>`;
+
+        const rows = cmds.map(item => `
+            <div class="ui-surface rounded-lg px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="min-w-0 space-y-0.5">
+                    <div class="text-xs font-medium ui-ink-primary">${item.label}</div>
+                    <div class="text-[11px] ui-ink-muted leading-snug">${item.note}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <code class="ui-subtle px-2 py-1 rounded text-[11px] sm:text-xs font-mono ui-ink-primary select-all overflow-x-auto max-w-[260px] sm:max-w-[300px]">${escapeAttr(item.cmd)}</code>
+                    <button type="button" onclick="copyGeoGebraCommand('${escapeJsSingle(item.cmd)}')" class="ui-btn-ghost px-2 py-1 rounded text-[11px] font-medium shrink-0" title="Befehl in Zwischenablage kopieren">
+                        Kopieren
+                    </button>
+                </div>
+            </div>`).join('');
+
+        const drawer = `
+            <div id="ggb-guide-box-${uid}" class="hidden px-5 sm:px-6 pb-4 no-print">
+                <div class="ui-subtle rounded-lg p-3.5 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider ui-ink-muted">Passende GeoGebra-Befehle (Teil B)</span>
+                        <button type="button" onclick="toggleGeoGebra(true)" class="ui-btn-secondary px-2.5 py-1 rounded-md text-[11px] font-medium">
+                            GeoGebra öffnen ↗
+                        </button>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${rows}
+                    </div>
+                </div>
+            </div>`;
+
+        return { chip, drawer };
+    }
+
+    function toggleGeoGebraGuide(uid) {
+        const box = document.getElementById(`ggb-guide-box-${uid}`);
+        const btn = document.getElementById(`ggb-guide-btn-${uid}`);
+        if (!box || !btn) return;
+        const shouldOpen = box.classList.contains('hidden');
+        box.classList.toggle('hidden', !shouldOpen);
+        btn.setAttribute('aria-expanded', String(shouldOpen));
+        btn.classList.toggle('ui-tool-active', shouldOpen);
+    }
+
+    function copyGeoGebraCommand(cmd) {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmd)
+                .then(() => showToast('GeoGebra-Befehl kopiert'))
+                .catch(() => showToast('Befehl zum Kopieren markiert'));
+        } else {
+            showToast('Kopieren nicht unterstützt – Befehl direkt markieren');
+        }
+    }
+
+    /* ------------------------------------------------------------------------
+       Feature 2 (Stufenweise Tipps) & Feature 4 (Direkte Ergebnis-Prüfung)
+       ------------------------------------------------------------------------ */
     function extractShortStepLabel(rawTitle, index) {
         const plain = rawTitle.replace(/<[^>]+>/g, '').replace(/\$[^$]*\$/g, '').trim();
         const letterMatch = plain.match(/^([a-z])\)/i);
@@ -57,16 +147,41 @@
 
     function splitSolutionSteps(rawSolutionHTML) {
         const marker = '<div class="sol-step">';
+        const extractTargets = MT.studyHelpers ? MT.studyHelpers.extractNumericTargets : () => [];
+
         if (!rawSolutionHTML.includes(marker)) {
-            return [{ label: 'Gesamtlösung', html: renderMathString(rawSolutionHTML) }];
+            return [{
+                label: 'Gesamtlösung',
+                hints: [],
+                targets: [],
+                html: renderMathString(rawSolutionHTML)
+            }];
         }
         const parts = rawSolutionHTML.split(marker).slice(1);
         return parts.map((chunk, idx) => {
             const fullRaw = marker + chunk;
             const titleMatch = fullRaw.match(/<div class="sol-step-title">([\s\S]*?)<\/div>/);
             const label = titleMatch ? extractShortStepLabel(titleMatch[1], idx) : `Teil ${idx + 1}`;
+
+            // Bullet-Schritte für stufenweise Tipps extrahieren (ohne das Endergebnis zu verraten)
+            const liMatches = Array.from(fullRaw.matchAll(/<li>([\s\S]*?)<\/li>/g)).map(m => m[1].trim());
+            const resultMatch = fullRaw.match(/<div class="sol-result">([\s\S]*?)<\/div>/);
+            const rawResult = resultMatch ? resultMatch[1] : '';
+
+            const hints = [];
+            if (liMatches.length >= 3) {
+                hints.push(renderMathString(liMatches[0]));
+                hints.push(renderMathString(liMatches[1]));
+            } else if (liMatches.length >= 1) {
+                hints.push(renderMathString(liMatches[0]));
+            }
+
+            const targets = extractTargets(rawResult);
+
             return {
                 label,
+                hints,
+                targets,
                 html: renderMathString(fullRaw)
             };
         });
@@ -76,15 +191,78 @@
         const steps = splitSolutionSteps(rawSolutionHTML);
         const itemsHTML = steps.map((step, idx) => {
             const itemId = `${uid}-s${idx}`;
+            const hasHints = step.hints.length > 0;
+            const hasCheck = step.targets.length > 0;
+            if (hasCheck) {
+                storeStepTargets(itemId, step.targets);
+            }
+
+            const multiHintNote = step.targets.length > 1
+                ? `Mehrere Werte mit „;“ trennen (z. B. Wert 1; Wert 2)`
+                : `Zahl, Bruch (z. B. 3/8) oder % eingeben`;
+
+            const checkBtnHTML = hasCheck ? `
+                <button type="button" onclick="toggleAnswerCheck('${itemId}')" id="check-btn-${itemId}" aria-expanded="false" aria-controls="check-box-${itemId}" class="sol-action-pill px-2 py-1 rounded text-[11px] font-medium shrink-0">
+                    Prüfen
+                </button>` : '';
+
+            const tippBtnHTML = hasHints ? `
+                <button type="button" onclick="toggleStepHint('${itemId}')" id="hint-btn-${itemId}" aria-expanded="false" aria-controls="hint-box-${itemId}" class="sol-action-pill px-2 py-1 rounded text-[11px] font-medium shrink-0">
+                    Tipp
+                </button>` : '';
+
+            const checkBoxHTML = hasCheck ? `
+                <div id="check-box-${itemId}" class="sol-subpanel hidden px-3.5 py-2.5 border-t space-y-2" style="border-color: var(--border-hairline);">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input id="check-input-${itemId}" type="text" inputmode="decimal" autocomplete="off"
+                            placeholder="${multiHintNote}"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();checkStepAnswer('${itemId}');}"
+                            class="ui-input flex-1 min-w-[160px] rounded-md px-2.5 py-1.5 text-xs font-mono">
+                        <button type="button" onclick="checkStepAnswer('${itemId}')" class="ui-btn-primary px-3 py-1.5 rounded-md text-xs font-medium shrink-0">
+                            Prüfen
+                        </button>
+                    </div>
+                    <div id="check-feedback-${itemId}" class="hidden text-xs font-medium rounded-md px-2.5 py-1.5"></div>
+                </div>` : '';
+
+            const hintBoxHTML = hasHints ? `
+                <div id="hint-box-${itemId}" class="sol-subpanel hidden px-3.5 py-2.5 border-t space-y-2 text-xs leading-relaxed" style="border-color: var(--border-hairline);">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="space-y-1 min-w-0">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider ui-ink-muted">Ansatz-Tipp 1${step.hints.length > 1 ? ` von ${step.hints.length}` : ''}</span>
+                            <div class="ui-ink-primary">${step.hints[0]}</div>
+                        </div>
+                    </div>
+                    ${step.hints.length > 1 ? `
+                    <div id="hint2-wrap-${itemId}" class="hidden pt-2 border-t space-y-1" style="border-color: var(--border-hairline);">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider ui-ink-muted">Weiterer Tipp 2 von 2</span>
+                        <div class="ui-ink-primary">${step.hints[1]}</div>
+                    </div>
+                    <div id="hint2-trigger-${itemId}">
+                        <button type="button" onclick="revealNextHint('${itemId}')" class="ui-btn-ghost px-2 py-1 rounded text-[11px] font-medium">
+                            Weiterer Tipp anzeigen →
+                        </button>
+                    </div>` : ''}
+                </div>` : '';
+
             return `
             <div class="sol-item">
-                <button type="button" onclick="toggleSolutionStep('${itemId}')" id="sol-step-btn-${itemId}" aria-expanded="false" aria-controls="sol-step-body-${itemId}" class="sol-item-btn w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left text-xs sm:text-[13px] font-medium">
-                    <span class="flex items-center gap-2.5">
+                <div class="sol-item-row px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" onclick="toggleSolutionStep('${itemId}')" id="sol-step-btn-${itemId}" aria-expanded="false" aria-controls="sol-step-body-${itemId}" class="sol-item-trigger flex items-center gap-2.5 text-left text-xs sm:text-[13px] font-medium py-0.5 flex-1 min-w-[150px]">
                         <span class="ui-tag-neutral w-5 h-5 rounded text-[11px] font-mono font-medium flex items-center justify-center shrink-0">${idx + 1}</span>
-                        <span>${step.label} <span class="sol-btn-hint ui-ink-muted font-normal">· Lösung anzeigen</span></span>
-                    </span>
-                    <svg class="sol-chevron w-3.5 h-3.5 ui-ink-muted transition-transform duration-150 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
-                </button>
+                        <span class="ui-ink-primary">${step.label}</span>
+                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        ${checkBtnHTML}
+                        ${tippBtnHTML}
+                        <button type="button" onclick="toggleSolutionStep('${itemId}')" id="sol-step-pill-${itemId}" aria-expanded="false" aria-controls="sol-step-body-${itemId}" class="sol-action-pill px-2 py-1 rounded text-[11px] font-medium inline-flex items-center gap-1 shrink-0">
+                            <span class="sol-pill-text">Lösung</span>
+                            <svg class="sol-chevron w-3 h-3 ui-ink-muted transition-transform duration-150 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                        </button>
+                    </div>
+                </div>
+                ${checkBoxHTML}
+                ${hintBoxHTML}
                 <div id="sol-step-body-${itemId}" class="sol-item-body hidden px-4 py-3.5 text-sm leading-relaxed">
                     ${step.html}
                 </div>
@@ -95,10 +273,10 @@
         <div id="sol-box-${uid}" class="sol-drawer sol-group px-5 sm:px-6 py-4 space-y-2.5 no-print">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[11px] font-medium uppercase tracking-wider ui-ink-muted">
-                    Rechenwege (${steps.length} ${steps.length === 1 ? 'Teil' : 'Teile'})
+                    Rechenwege &amp; Selbstcheck (${steps.length} ${steps.length === 1 ? 'Teil' : 'Teile'})
                 </span>
                 <button type="button" onclick="toggleCardSolutions('${uid}')" id="sol-btn-${uid}" aria-expanded="false" class="ui-btn-secondary px-2.5 py-1 rounded-md text-xs font-medium">
-                    Alle anzeigen
+                    Alle Lösungen
                 </button>
             </div>
             <div class="space-y-1.5">
@@ -107,13 +285,71 @@
         </div>`;
     }
 
-    function escapeAttr(str) {
-        return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    function toggleStepHint(itemId) {
+        const box = document.getElementById(`hint-box-${itemId}`);
+        const btn = document.getElementById(`hint-btn-${itemId}`);
+        if (!box || !btn) return;
+        const shouldOpen = box.classList.contains('hidden');
+        box.classList.toggle('hidden', !shouldOpen);
+        btn.setAttribute('aria-expanded', String(shouldOpen));
+        btn.classList.toggle('sol-action-active', shouldOpen);
+    }
+
+    function revealNextHint(itemId) {
+        const wrap = document.getElementById(`hint2-wrap-${itemId}`);
+        const trigger = document.getElementById(`hint2-trigger-${itemId}`);
+        if (wrap) wrap.classList.remove('hidden');
+        if (trigger) trigger.classList.add('hidden');
+    }
+
+    function toggleAnswerCheck(itemId) {
+        const box = document.getElementById(`check-box-${itemId}`);
+        const btn = document.getElementById(`check-btn-${itemId}`);
+        if (!box || !btn) return;
+        const shouldOpen = box.classList.contains('hidden');
+        box.classList.toggle('hidden', !shouldOpen);
+        btn.setAttribute('aria-expanded', String(shouldOpen));
+        btn.classList.toggle('sol-action-active', shouldOpen);
+        if (shouldOpen) {
+            const input = document.getElementById(`check-input-${itemId}`);
+            if (input) setTimeout(() => input.focus(), 20);
+        }
+    }
+
+    function checkStepAnswer(itemId) {
+        const input = document.getElementById(`check-input-${itemId}`);
+        const fb = document.getElementById(`check-feedback-${itemId}`);
+        const pill = document.getElementById(`check-btn-${itemId}`);
+        const targets = stepTargetsStore.get(itemId);
+        if (!input || !fb || !targets || !MT.studyHelpers) return;
+
+        const res = MT.studyHelpers.evaluateUserAnswer(input.value, targets);
+        if (res.status === 'empty') {
+            fb.classList.add('hidden');
+            return;
+        }
+
+        fb.classList.remove('hidden', 'check-fb-exact', 'check-fb-near', 'check-fb-wrong');
+        if (res.status === 'exact' || res.status === 'partial') {
+            fb.classList.add('check-fb-exact');
+            fb.textContent = `✓ ${res.message}`;
+            if (pill && res.status === 'exact') {
+                pill.textContent = '✓ Richtig';
+                pill.classList.add('sol-action-solved');
+            }
+        } else if (res.status === 'near' || res.status === 'invalid') {
+            fb.classList.add('check-fb-near');
+            fb.textContent = res.message;
+        } else {
+            fb.classList.add('check-fb-wrong');
+            fb.textContent = res.message;
+        }
     }
 
     function buildTaskCardHTML(task, diff, uid, isExamMode, options = {}) {
         const promptRendered = renderMathString(task.prompt);
         const partLabel = task.part === 'A' ? 'Teil A · ohne TR' : 'Teil B · mit TR / GeoGebra';
+        const ggbHelper = buildGeoGebraHelperHTML(task, uid);
 
         const quickRefreshBtn = options.showQuickRefresh
             ? `<button type="button" onclick="generateSingleTask()" class="ui-btn-secondary touch-target px-3.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
@@ -150,13 +386,15 @@
                 ${promptRendered}
             </div>
 
-            <!-- Quiet Formula Reference Row -->
+            <!-- Quiet Formula Reference & GeoGebra Commands Row -->
             <div class="px-5 sm:px-6 pb-4 flex flex-wrap items-center gap-1.5 no-print">
                 <span class="text-[11px] font-medium ui-ink-muted mr-1">Hilfen:</span>
                 ${renderFormulaChips(task.formulas)}
+                ${ggbHelper.chip}
             </div>
+            ${ggbHelper.drawer}
 
-            <!-- Individual Collapsible Solutions -->
+            <!-- Individual Collapsible Solutions + Hints + Checker -->
             ${buildIndividualSolutionsSection(task.solution, uid)}
 
             ${quickRefreshBtn ? `
@@ -170,6 +408,7 @@
         const promptRendered = renderMathString(task.prompt);
         const originLabel = task.isOriginal ? 'Original' : 'Variation';
         const partLabel = task.part === 'A' ? 'Teil A · ohne TR' : 'Teil B · mit TR / GeoGebra';
+        const ggbHelper = buildGeoGebraHelperHTML(task, uid);
 
         return `
         <article data-win-key="${task.key}" data-task-card="${uid}" data-task-label="${escapeAttr(task.num)}" data-task-title="${escapeAttr(task.title)}" data-task-points="${task.points} BE" data-task-part="${partLabel}" class="animate-card ui-surface rounded-xl overflow-hidden print-break">
@@ -204,7 +443,9 @@
             <div class="px-5 sm:px-6 pb-4 flex flex-wrap items-center gap-1.5 no-print">
                 <span class="text-[11px] font-medium ui-ink-muted mr-1">Hilfen:</span>
                 ${renderFormulaChips(task.formulas)}
+                ${ggbHelper.chip}
             </div>
+            ${ggbHelper.drawer}
 
             ${buildIndividualSolutionsSection(task.solution, uid)}
         </article>`;
@@ -218,18 +459,23 @@
         const bodies = cardEl.querySelectorAll('.sol-item-body');
         const allOpen = bodies.length > 0 && Array.from(bodies).every(b => !b.classList.contains('hidden'));
         allBtn.setAttribute('aria-expanded', String(allOpen));
-        allBtn.textContent = allOpen ? 'Alle ausblenden' : 'Alle anzeigen';
+        allBtn.textContent = allOpen ? 'Alle ausblenden' : 'Alle Lösungen';
     }
 
     function toggleSolutionStep(itemId, forceOpen) {
         const body = document.getElementById(`sol-step-body-${itemId}`);
         const btn = document.getElementById(`sol-step-btn-${itemId}`);
+        const pill = document.getElementById(`sol-step-pill-${itemId}`);
         if (!body || !btn) return;
         const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : body.classList.contains('hidden');
         body.classList.toggle('hidden', !shouldOpen);
         btn.setAttribute('aria-expanded', String(shouldOpen));
-        const hint = btn.querySelector('.sol-btn-hint');
-        if (hint) hint.textContent = shouldOpen ? '· ausblenden' : '· Lösung anzeigen';
+        if (pill) {
+            pill.setAttribute('aria-expanded', String(shouldOpen));
+            pill.classList.toggle('sol-action-active', shouldOpen);
+            const labelEl = pill.querySelector('.sol-pill-text');
+            if (labelEl) labelEl.textContent = shouldOpen ? 'Ausblenden' : 'Lösung';
+        }
         syncCardToggleButton(btn.closest('article[data-task-card]'));
     }
 
@@ -377,6 +623,12 @@
         toggleCardSolutions,
         toggleSolution: toggleCardSolutions,
         toggleAllSolutions,
+        toggleStepHint,
+        revealNextHint,
+        toggleAnswerCheck,
+        checkStepAnswer,
+        toggleGeoGebraGuide,
+        copyGeoGebraCommand,
         exportCardToPDF,
         exportContainerToPDF
     };

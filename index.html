@@ -50,14 +50,17 @@
     <script defer src="js/math-utils.js"></script>
     <script defer src="js/data/formulas.js"></script>
     <script defer src="js/data/formelsammlung.js"></script>
+    <script defer src="js/data/study-helpers.js"></script>
     <script defer src="js/diagrams.js"></script>
     <script defer src="js/generators/tasks-part-a.js"></script>
     <script defer src="js/generators/tasks-part-b.js"></script>
     <script defer src="js/generators/tasks-win.js"></script>
+    <script defer src="js/generators/quiz.js"></script>
     <script defer src="js/ui/cards.js"></script>
     <script defer src="js/ui/practice.js"></script>
     <script defer src="js/ui/win.js"></script>
     <script defer src="js/ui/exam.js"></script>
+    <script defer src="js/ui/quiz.js"></script>
     <script defer src="js/ui/formulas-ui.js"></script>
     <script defer src="js/ui/panels.js"></script>
     <script defer src="js/app.js"></script>
@@ -85,10 +88,13 @@
                 <button type="button" onclick="switchTab('win')" id="nav-win" class="nav-btn whitespace-nowrap px-3 py-1 rounded-md text-[13px] font-medium transition-colors">
                     WIN-Blätter
                 </button>
-                <button type="button" onclick="switchTab('exam')" id="nav-exam" class="nav-btn whitespace-nowrap px-3 py-1 rounded-md text-[13px] font-medium transition-colors">
+                <button type="button" onclick="switchTab('exam')" id="nav-exam" class="nav-btn whitespace-nowrap px-2.5 py-1 rounded-md text-[13px] font-medium transition-colors">
                     Klausur
                 </button>
-                <button type="button" onclick="switchTab('formulas')" id="nav-formulas" class="nav-btn whitespace-nowrap px-3 py-1 rounded-md text-[13px] font-medium transition-colors">
+                <button type="button" onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn whitespace-nowrap px-2.5 py-1 rounded-md text-[13px] font-medium transition-colors">
+                    Quiz
+                </button>
+                <button type="button" onclick="switchTab('formulas')" id="nav-formulas" class="nav-btn whitespace-nowrap px-2.5 py-1 rounded-md text-[13px] font-medium transition-colors">
                     Formeln
                 </button>
             </nav>
@@ -144,6 +150,9 @@
                 <button type="button" onclick="switchTab('exam')" id="mnav-exam" class="mnav-btn touch-target flex-1 py-2 px-3 rounded-lg text-sm font-medium text-center whitespace-nowrap transition-colors">
                     Klausur
                 </button>
+                <button type="button" onclick="switchTab('quiz')" id="mnav-quiz" class="mnav-btn touch-target flex-1 py-2 px-3 rounded-lg text-sm font-medium text-center whitespace-nowrap transition-colors">
+                    Quiz
+                </button>
                 <button type="button" onclick="switchTab('formulas')" id="mnav-formulas" class="mnav-btn touch-target flex-1 py-2 px-3 rounded-lg text-sm font-medium text-center whitespace-nowrap transition-colors">
                     Formeln
                 </button>
@@ -164,6 +173,10 @@
         <button type="button" onclick="switchTab('exam')" id="hnav-exam" class="hnav-btn flex-1 py-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-0.5 transition-colors">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
             <span>Klausur</span>
+        </button>
+        <button type="button" onclick="switchTab('quiz')" id="hnav-quiz" class="hnav-btn flex-1 py-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-0.5 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+            <span>Quiz</span>
         </button>
         <button type="button" onclick="switchTab('formulas')" id="hnav-formulas" class="hnav-btn flex-1 py-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-0.5 transition-colors">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
@@ -354,7 +367,42 @@
             </section>
 
             <!-- ===================================================== -->
-            <!-- TAB 4: FORMELN & SYSTEME                              -->
+            <!-- TAB 4: KOPFRECHEN-QUIZ (MULTIPLE CHOICE)              -->
+            <!-- ===================================================== -->
+            <section id="tab-quiz" class="hidden space-y-5">
+                <div class="ui-surface rounded-xl p-4 sm:p-5 space-y-3.5 no-print">
+                    <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                        <div>
+                            <h1 class="text-base font-semibold tracking-tight ui-ink-primary">Kopfrechen-Quiz</h1>
+                            <p class="text-xs ui-ink-muted mt-0.5">Multiple-Choice-Aufgaben für zwischendurch — komplett im Kopf ohne Taschenrechner lösbar.</p>
+                        </div>
+                        <button type="button" onclick="startNewQuiz()" class="ui-btn-secondary touch-target self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                            Neue Runde
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="ui-segmented inline-flex flex-wrap p-0.5 rounded-lg" role="group" aria-label="Quiz-Thema">
+                            <button type="button" onclick="setQuizTopic('all')" id="qt-all" class="qt-btn px-3 py-1 rounded-md text-xs font-medium transition-colors">Gemischt</button>
+                            <button type="button" onclick="setQuizTopic('Analysis')" id="qt-Analysis" class="qt-btn px-3 py-1 rounded-md text-xs font-medium transition-colors">Analysis</button>
+                            <button type="button" onclick="setQuizTopic('Stochastik')" id="qt-Stochastik" class="qt-btn px-3 py-1 rounded-md text-xs font-medium transition-colors">Stochastik</button>
+                        </div>
+
+                        <div class="ui-segmented inline-flex flex-wrap p-0.5 rounded-lg" role="group" aria-label="Rundenlänge">
+                            <button type="button" onclick="setQuizMode('5')" id="qm-5" class="qm-btn px-2.5 py-1 rounded-md text-xs font-medium transition-colors">5</button>
+                            <button type="button" onclick="setQuizMode('10')" id="qm-10" class="qm-btn px-2.5 py-1 rounded-md text-xs font-medium transition-colors">10</button>
+                            <button type="button" onclick="setQuizMode('15')" id="qm-15" class="qm-btn px-2.5 py-1 rounded-md text-xs font-medium transition-colors">15</button>
+                            <button type="button" onclick="setQuizMode('endless')" id="qm-endless" class="qm-btn px-2.5 py-1 rounded-md text-xs font-medium transition-colors">Endlos</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="quiz-output"></div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- TAB 5: FORMELN & SYSTEME                              -->
             <!-- ===================================================== -->
             <section id="tab-formulas" class="hidden space-y-5">
                 <div class="ui-surface rounded-xl p-4 sm:p-5 space-y-3.5">
@@ -366,15 +414,19 @@
                         <input id="formula-search" type="search" oninput="renderFormulaLibrary()" placeholder="Suchen (z. B. Nullstellen, kumuliert)..." class="ui-input w-full sm:w-64 rounded-lg px-3 py-1.5 text-sm">
                     </div>
 
-                    <div class="ui-segmented inline-flex p-0.5 rounded-lg">
+                    <div class="ui-segmented inline-flex flex-wrap p-0.5 rounded-lg">
                         <button type="button" onclick="setFormulaFilter('all')" id="ff-all" class="ff-btn px-3 py-1 rounded-md text-xs font-medium transition-colors">Alle</button>
                         <button type="button" onclick="setFormulaFilter('Analysis')" id="ff-Analysis" class="ff-btn px-3 py-1 rounded-md text-xs font-medium transition-colors">Analysis</button>
                         <button type="button" onclick="setFormulaFilter('Stochastik')" id="ff-Stochastik" class="ff-btn px-3 py-1 rounded-md text-xs font-medium transition-colors">Stochastik</button>
+                        <button type="button" onclick="setFormulaFilter('Klausur')" id="ff-Klausur" class="ff-btn px-3 py-1 rounded-md text-xs font-medium transition-colors">Operatoren &amp; Fehler</button>
                     </div>
                 </div>
 
                 <!-- Entscheidungshilfe -->
                 <div id="formula-decision-guide" class="ui-surface rounded-xl overflow-hidden"></div>
+
+                <!-- Operatoren & Typische Fehlerfallen -->
+                <div id="formula-exam-guide" class="hidden space-y-5"></div>
 
                 <!-- Formel-Karten -->
                 <div id="formula-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>

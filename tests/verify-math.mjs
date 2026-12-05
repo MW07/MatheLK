@@ -34,10 +34,12 @@ const scripts = [
     'js/math-utils.js',
     'js/data/formulas.js',
     'js/data/formelsammlung.js',
+    'js/data/study-helpers.js',
     'js/diagrams.js',
     'js/generators/tasks-part-a.js',
     'js/generators/tasks-part-b.js',
-    'js/generators/tasks-win.js'
+    'js/generators/tasks-win.js',
+    'js/generators/quiz.js'
 ];
 
 for (const rel of scripts) {
@@ -190,14 +192,93 @@ test('Official Formelsammlung HTML has balanced LaTeX', () => {
     checkLatexDelimiters(MT.FORMELSAMMLUNG_HTML, 'FORMELSAMMLUNG_HTML');
 });
 
-console.log('\n5. DOM IDs & Event Handler Integrity');
+console.log('\n5. Study Helpers (Answer Checker, GeoGebra Guides, Operatoren & Fehlerfallen)');
+test('Numeric answer extractor & evaluator handle decimals, fractions, percent and tolerance', () => {
+    const { extractNumericTargets, evaluateUserAnswer } = MT.studyHelpers;
+
+    const fracTargets = extractNumericTargets('Ergebnis: $\\frac{13}{25}$.');
+    assert.equal(fracTargets.length, 1);
+    assert.equal(evaluateUserAnswer('13/25', fracTargets).status, 'exact');
+    assert.equal(evaluateUserAnswer('0,52', fracTargets).status, 'exact');
+    assert.equal(evaluateUserAnswer('52%', fracTargets).status, 'exact');
+    assert.equal(evaluateUserAnswer('0,50', fracTargets).status, 'near');
+    assert.equal(evaluateUserAnswer('0,2', fracTargets).status, 'wrong');
+
+    const pctTargets = extractNumericTargets('Ergebnis: ca. $1,55\\%$.');
+    assert.equal(pctTargets.length, 1);
+    assert.equal(evaluateUserAnswer('1,55%', pctTargets).status, 'exact');
+    assert.equal(evaluateUserAnswer('1,55', pctTargets).status, 'exact');
+    assert.equal(evaluateUserAnswer('0,0155', pctTargets).status, 'exact');
+
+    const multiTargets = extractNumericTargets('Ergebnis: $\\mu = 7,5$ und $\\sigma \\approx 2,37$.');
+    assert.equal(multiTargets.length, 2);
+    assert.equal(evaluateUserAnswer('7,5; 2,37', multiTargets).status, 'exact');
+    assert.equal(evaluateUserAnswer('7,5', multiTargets).status, 'partial');
+
+    // Pure interpretation / function equation should be skipped (no false numeric inputs)
+    assert.equal(extractNumericTargets('Deutung: Die Fläche beträgt rund $36\\text{ m}^2$.').length, 0);
+    assert.equal(extractNumericTargets('Ergebnis: $f(x) = -x^2 + 9$.').length, 0);
+    assert.equal(extractNumericTargets('Ergebnis: Nur <strong>Histogramm A</strong> passt zu $\\mu = 3$.').length, 0);
+});
+
+test('GeoGebra command helper covers Teil-B tasks and skips Teil-A tasks', () => {
+    const { getGeoGebraCommandsForTask } = MT.studyHelpers;
+    const taskA = MT.TASK_GENERATORS[1]('mittel');
+    assert.equal(getGeoGebraCommandsForTask(taskA).length, 0);
+
+    for (const num of [6, 7, 8]) {
+        const taskB = MT.TASK_GENERATORS[num]('mittel');
+        const cmds = getGeoGebraCommandsForTask(taskB);
+        assert.ok(cmds.length >= 2, `Expected GeoGebra commands for Teil B task ${num}`);
+    }
+});
+
+test('Operatoren & Fehlerfallen have balanced LaTeX and complete entries', () => {
+    const { OPERATOREN, FEHLERFALLEN } = MT.studyHelpers;
+    assert.ok(OPERATOREN.length >= 8);
+    assert.ok(FEHLERFALLEN.length >= 10);
+    OPERATOREN.forEach((o, i) => {
+        checkLatexDelimiters(o.meaning, `OPERATOREN[${i}].meaning`);
+        checkLatexDelimiters(o.example, `OPERATOREN[${i}].example`);
+    });
+    FEHLERFALLEN.forEach((f, i) => {
+        checkLatexDelimiters(f.mistake, `FEHLERFALLEN[${i}].mistake`);
+        checkLatexDelimiters(f.fix, `FEHLERFALLEN[${i}].fix`);
+    });
+});
+
+test('All 16 mental-math quiz generators produce 4 unique options and valid LaTeX', () => {
+    const allGens = [...MT.quizGen.ANALYSIS_GENERATORS, ...MT.quizGen.STOCHASTIK_GENERATORS];
+    assert.equal(allGens.length, 16);
+    allGens.forEach((gen, gIdx) => {
+        for (let run = 0; run < 40; run++) {
+            const q = gen();
+            const label = `QuizGen[${gIdx}] (${q.topic}, run ${run})`;
+            assert.ok(q.category === 'Analysis' || q.category === 'Stochastik', `Invalid category in ${label}`);
+            assert.equal(q.options.length, 4, `Expected 4 options in ${label}`);
+            assert.equal(new Set(q.options).size, 4, `Duplicate options in ${label}: ${q.options.join(' | ')}`);
+            assert.ok(q.correctIndex >= 0 && q.correctIndex < 4, `Invalid correctIndex in ${label}`);
+            if (q.formulaId) {
+                assert.ok(MT.FORMULAS[q.formulaId], `Missing formulaId ${q.formulaId} in ${label}`);
+            }
+            checkLatexDelimiters(q.prompt, `${label} prompt`);
+            q.options.forEach((opt, oi) => checkLatexDelimiters(opt, `${label} option[${oi}]`));
+            checkLatexDelimiters(q.explanation, `${label} explanation`);
+        }
+    });
+    const round = MT.quizGen.generateQuizRound('all', 15);
+    assert.equal(round.length, 15);
+});
+
+console.log('\n6. DOM IDs & Event Handler Integrity');
 test('All inline HTML event handlers exist in js/app.js and all static DOM IDs exist', () => {
     const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
     const allJsFiles = [
         'js/state.js', 'js/math-utils.js', 'js/data/formulas.js', 'js/data/formelsammlung.js',
-        'js/diagrams.js', 'js/generators/tasks-part-a.js', 'js/generators/tasks-part-b.js',
-        'js/generators/tasks-win.js', 'js/ui/cards.js', 'js/ui/practice.js', 'js/ui/win.js',
-        'js/ui/exam.js', 'js/ui/formulas-ui.js', 'js/ui/panels.js', 'js/app.js'
+        'js/data/study-helpers.js', 'js/diagrams.js', 'js/generators/tasks-part-a.js',
+        'js/generators/tasks-part-b.js', 'js/generators/tasks-win.js', 'js/generators/quiz.js',
+        'js/ui/cards.js', 'js/ui/practice.js', 'js/ui/win.js', 'js/ui/exam.js',
+        'js/ui/quiz.js', 'js/ui/formulas-ui.js', 'js/ui/panels.js', 'js/app.js'
     ];
     const allJs = allJsFiles.map(f => fs.readFileSync(path.join(rootDir, f), 'utf8')).join('\n');
     const allSources = html + '\n' + allJs;

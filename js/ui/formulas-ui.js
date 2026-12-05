@@ -119,6 +119,89 @@
         `);
     }
 
+    function buildOperatorenAndFehlerHTML(query = '') {
+        const helpers = MT.studyHelpers;
+        if (!helpers) return '';
+        const q = query.toLowerCase().trim();
+
+        const ops = (helpers.OPERATOREN || []).filter(item => {
+            if (!q) return true;
+            return `${item.op} ${item.afb} ${item.meaning} ${item.example}`.toLowerCase().includes(q);
+        });
+
+        const traps = (helpers.FEHLERFALLEN || []).filter(item => {
+            if (!q) return true;
+            return `${item.category} ${item.mistake} ${item.fix}`.toLowerCase().includes(q);
+        });
+
+        if (ops.length === 0 && traps.length === 0) {
+            return `<div class="ui-surface rounded-xl p-8 text-center ui-ink-muted text-sm">Keine passenden Operatoren oder Fehlerfallen gefunden.</div>`;
+        }
+
+        const opsSection = ops.length ? `
+            <div class="ui-surface rounded-xl overflow-hidden">
+                <div class="px-5 py-3.5 border-b flex items-baseline justify-between gap-2" style="border-color: var(--border-hairline); background-color: var(--bg-subtle);">
+                    <h2 class="text-sm font-semibold ui-ink-primary">Klausur-Operatoren (NRW / KMK)</h2>
+                    <span class="text-[11px] ui-ink-muted">Wie viel Rechenweg verlangt die Korrektur?</span>
+                </div>
+                <div class="p-4 sm:p-5 overflow-x-auto">
+                    <table class="w-full border-collapse text-xs text-left">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border p-2.5 font-semibold ui-ink-primary whitespace-nowrap">Operator</th>
+                                <th class="border p-2.5 font-semibold ui-ink-primary whitespace-nowrap text-center">AFB</th>
+                                <th class="border p-2.5 font-semibold ui-ink-primary">Erwartung &amp; Beispiel</th>
+                            </tr>
+                        </thead>
+                        <tbody class="ui-ink-secondary">
+                            ${ops.map(item => `
+                                <tr>
+                                    <td class="border p-2.5 font-semibold ui-ink-primary align-top whitespace-nowrap">${item.op}</td>
+                                    <td class="border p-2.5 text-center align-top"><span class="ui-tag-neutral font-mono px-1.5 py-0.5 rounded text-[11px]">${item.afb}</span></td>
+                                    <td class="border p-2.5 align-top space-y-1">
+                                        <div class="ui-ink-primary">${item.meaning}</div>
+                                        <div class="text-[11px] ui-ink-muted">${item.example}</div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>` : '';
+
+        const trapsSection = traps.length ? `
+            <div class="ui-surface rounded-xl overflow-hidden">
+                <div class="px-5 py-3.5 border-b flex items-baseline justify-between gap-2" style="border-color: var(--border-hairline); background-color: var(--bg-subtle);">
+                    <h2 class="text-sm font-semibold ui-ink-primary">Top 10 Punktabzugs-Fallen (Q2)</h2>
+                    <span class="text-[11px] ui-ink-muted">Kurz vor der Klausur einmal durchgehen</span>
+                </div>
+                <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${traps.map((t, idx) => {
+                        const catCls = t.category === 'Analysis'
+                            ? 'ui-tag-analysis'
+                            : (t.category === 'Stochastik' ? 'ui-tag-stochastik' : 'ui-tag-neutral');
+                        return `
+                        <div class="ui-subtle rounded-lg p-3.5 space-y-2 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="${catCls} px-2 py-0.5 rounded text-[10px] font-medium">${t.category}</span>
+                                    <span class="font-mono text-[10px] ui-ink-muted">#${idx + 1}</span>
+                                </div>
+                                <div class="text-xs font-medium ui-ink-primary leading-snug">
+                                    <span class="trap-bad-label font-semibold mr-1">Falle:</span>${t.mistake}
+                                </div>
+                            </div>
+                            <div class="pt-2 border-t text-xs ui-ink-secondary leading-snug" style="border-color: var(--border-hairline);">
+                                <span class="trap-good-label font-semibold mr-1">Besser:</span>${t.fix}
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </div>` : '';
+
+        return renderMathString(`${opsSection}${trapsSection}`);
+    }
+
     function setFormulaFilter(cat) {
         MT.state.formulaFilter = cat;
         document.querySelectorAll('.ff-btn').forEach(b => {
@@ -133,6 +216,7 @@
         const input = document.getElementById('formula-search');
         const grid = document.getElementById('formula-grid');
         const guideEl = document.getElementById('formula-decision-guide');
+        const examGuideEl = document.getElementById('formula-exam-guide');
         if (!grid) return;
 
         const q = (input ? input.value : '').toLowerCase().trim();
@@ -141,6 +225,20 @@
             return;
         }
         MT.state.formulasLastKey = cacheKey;
+
+        // Ansicht: Operatoren & Typische Fehlerfallen
+        if (MT.state.formulaFilter === 'Klausur') {
+            if (guideEl) guideEl.classList.add('hidden');
+            grid.classList.add('hidden');
+            if (examGuideEl) {
+                examGuideEl.classList.remove('hidden');
+                examGuideEl.innerHTML = buildOperatorenAndFehlerHTML(q);
+            }
+            return;
+        }
+
+        if (examGuideEl) examGuideEl.classList.add('hidden');
+        grid.classList.remove('hidden');
 
         if (guideEl) {
             guideEl.classList.toggle('hidden', Boolean(q));
