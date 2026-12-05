@@ -1,0 +1,571 @@
+/* ============================================================================
+   Mathe Q2 Klausur-Trainer – Stylesheet
+   Theme: Warm Cream (Light) & Neutral Charcoal (Dark)
+   Layouts: Adaptive PC, iPad & Handy Modes + Print-Safe PDF Export
+   ============================================================================ */
+
+:root {
+    --header-height: 4rem;
+    --ipad-subnav-height: 3.85rem;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.math-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.3rem 0;
+}
+
+.katex-display {
+    margin: 0.45rem 0 !important;
+}
+
+/* Smooth Animations */
+@keyframes modalIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes cardFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-modal {
+    animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-card {
+    animation: cardFadeIn 0.22s ease-out forwards;
+}
+
+/* Step-by-Step Solution Blocks */
+.sol-step {
+    padding: 0.75rem 0.9rem;
+    border-radius: 0.75rem;
+    background-color: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+}
+
+html.dark .sol-step {
+    background-color: rgba(23, 23, 23, 0.45);
+    border-color: rgba(16, 185, 129, 0.24);
+}
+
+.sol-step + .sol-step {
+    margin-top: 0.65rem;
+}
+
+.sol-step-title {
+    font-weight: 700;
+    color: #065f46;
+    margin-bottom: 0.35rem;
+}
+
+html.dark .sol-step-title {
+    color: #6ee7b7;
+}
+
+.sol-steps-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.sol-steps-list li {
+    position: relative;
+    padding-left: 1.05rem;
+}
+
+.sol-steps-list li::before {
+    content: "›";
+    position: absolute;
+    left: 0.15rem;
+    top: 0;
+    color: #10b981;
+    font-weight: 700;
+}
+
+.sol-result {
+    margin-top: 0.45rem;
+    padding: 0.4rem 0.65rem;
+    border-radius: 0.5rem;
+    background-color: rgba(16, 185, 129, 0.1);
+    border-left: 3px solid #10b981;
+    font-weight: 600;
+}
+
+html.dark .sol-result {
+    background-color: rgba(16, 185, 129, 0.14);
+}
+
+/* Subtle Custom Scrollbars */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+html:not(.dark) ::-webkit-scrollbar-thumb {
+    background: #d5cbb8;
+    border-radius: 9999px;
+}
+
+html:not(.dark) ::-webkit-scrollbar-thumb:hover {
+    background: #bfb29b;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+    background: #3f3f3f;
+    border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+    background: #575757;
+}
+
+/* ============================================================================
+   THEME PALETTE: WARM CREAM (LIGHT) & NEUTRAL CHARCOAL (DARK)
+   ============================================================================ */
+html:not(.dark) body {
+    background-color: #FAF6EE !important;
+    color: #292521 !important;
+}
+
+html:not(.dark) .bg-white,
+html:not(.dark) .bg-white\/85 {
+    background-color: #FFFDF8 !important;
+}
+
+html:not(.dark) header.bg-white\/85 {
+    background-color: rgba(255, 253, 248, 0.92) !important;
+}
+
+html:not(.dark) .bg-slate-50,
+html:not(.dark) .bg-slate-50\/70 {
+    background-color: #F6F0E4 !important;
+}
+
+html:not(.dark) .bg-slate-100 {
+    background-color: #EFE7D8 !important;
+}
+
+html:not(.dark) .bg-slate-200,
+html:not(.dark) .bg-slate-200\/70,
+html:not(.dark) .bg-slate-200\/80 {
+    background-color: #E5DCCB !important;
+}
+
+html:not(.dark) .border-slate-200,
+html:not(.dark) .border-slate-200\/70,
+html:not(.dark) .border-slate-300 {
+    border-color: #E3DAC9 !important;
+}
+
+/* Dark Mode: Neutral Gray (kein Blaustich) */
+html.dark body {
+    background-color: #171717 !important;
+    color: #F0F0F0 !important;
+}
+
+html.dark .dark\:bg-slate-950 {
+    background-color: #171717 !important;
+}
+
+html.dark .dark\:bg-slate-900,
+html.dark .dark\:bg-slate-900\/85 {
+    background-color: #222222 !important;
+}
+
+html.dark header.dark\:bg-slate-900\/85 {
+    background-color: rgba(34, 34, 34, 0.92) !important;
+}
+
+html.dark .dark\:bg-slate-800,
+html.dark .dark\:bg-slate-800\/80,
+html.dark .dark\:bg-slate-800\/70,
+html.dark .dark\:bg-slate-800\/60,
+html.dark .dark\:bg-slate-800\/50,
+html.dark .dark\:bg-slate-800\/40,
+html.dark .dark\:bg-slate-800\/30 {
+    background-color: #2C2C2C !important;
+}
+
+html.dark .dark\:bg-slate-700,
+html.dark .dark\:bg-slate-700\/70,
+html.dark .dark\:bg-slate-700\/60 {
+    background-color: #383838 !important;
+}
+
+html.dark .dark\:border-slate-800,
+html.dark .dark\:border-slate-700,
+html.dark .dark\:border-slate-700\/70,
+html.dark .dark\:border-slate-600 {
+    border-color: #3A3A3A !important;
+}
+
+html.dark .dark\:text-slate-400 {
+    color: #A3A3A3 !important;
+}
+
+html.dark .dark\:text-slate-300 {
+    color: #D4D4D4 !important;
+}
+
+/* ============================================================================
+   SVG DIAGRAM THEME HELPERS
+   ============================================================================ */
+.svg-node-primary {
+    fill: #eef2ff;
+    stroke: #6366f1;
+}
+
+.svg-node-primary-text {
+    fill: #312e81;
+}
+
+.svg-node-secondary {
+    fill: #ecfdf5;
+    stroke: #10b981;
+}
+
+.svg-node-secondary-text {
+    fill: #065f46;
+}
+
+html.dark .svg-node-primary {
+    fill: #2e2b5f;
+    stroke: #818cf8;
+}
+
+html.dark .svg-node-primary-text {
+    fill: #e0e7ff;
+}
+
+html.dark .svg-node-secondary {
+    fill: #13392e;
+    stroke: #34d399;
+}
+
+html.dark .svg-node-secondary-text {
+    fill: #d1fae5;
+}
+
+.svg-ramp-ground {
+    stroke: #334155;
+}
+
+html.dark .svg-ramp-ground {
+    stroke: #cbd5e1;
+}
+
+.svg-ramp-curve {
+    stroke: #4f46e5;
+}
+
+html.dark .svg-ramp-curve {
+    stroke: #818cf8;
+}
+
+/* ============================================================================
+   3 ADAPTIVE LAYOUT MODES: PC, IPAD, HANDY
+   ============================================================================ */
+
+/* PC Layout */
+html[data-layout="pc"] #header-inner {
+    max-width: 1600px;
+}
+
+html[data-layout="pc"] #desktop-nav {
+    display: flex !important;
+}
+
+html[data-layout="pc"] #ipad-subnav,
+html[data-layout="pc"] #handy-bottom-nav {
+    display: none !important;
+}
+
+/* Prevent header crowding between 1120px and 1340px in PC layout */
+@media (max-width: 1340px) {
+    html[data-layout="pc"] .header-brand-sub,
+    html[data-layout="pc"] .header-tool-label {
+        display: none !important;
+    }
+}
+
+/* Forced PC layout on narrower screens: allow sleek horizontal scroll on tabs */
+@media (max-width: 1020px) {
+    html[data-layout="pc"] #desktop-nav {
+        overflow-x: auto;
+        max-width: 48vw;
+        scrollbar-width: none;
+    }
+    html[data-layout="pc"] #desktop-nav::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+html[data-layout="pc"] #app-shell {
+    max-width: 1600px;
+    flex-direction: row !important;
+}
+
+html[data-layout="pc"] #main-content {
+    max-width: 72rem;
+    padding: 2rem 1.5rem;
+}
+
+html[data-layout="pc"] .layout-controls-row {
+    flex-direction: row !important;
+    align-items: flex-end !important;
+}
+
+html[data-layout="pc"] .layout-controls-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+html[data-layout="pc"] #formula-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+html[data-layout="pc"] .split-tool-panel {
+    position: sticky !important;
+    top: var(--header-height) !important;
+    inset: auto !important;
+    height: calc(100vh - var(--header-height)) !important;
+    width: 46% !important;
+    min-width: 440px !important;
+}
+
+html[data-layout="pc"] .split-tool-panel.panel-expanded {
+    width: 68% !important;
+}
+
+html[data-layout="pc"] .panel-expand-btn {
+    display: inline-flex !important;
+}
+
+/* iPad Layout (Tablet: größere Touch-Ziele für Haupt-Controls, 2-spaltig, Split-View) */
+html[data-layout="ipad"] #header-inner,
+html[data-layout="ipad"] #ipad-subnav-inner {
+    max-width: 1080px;
+}
+
+html[data-layout="ipad"] #desktop-nav {
+    display: none !important;
+}
+
+html[data-layout="ipad"] #ipad-subnav {
+    display: block !important;
+}
+
+html[data-layout="ipad"] #handy-bottom-nav {
+    display: none !important;
+}
+
+@media (max-width: 780px) {
+    html[data-layout="ipad"] .header-brand-sub,
+    html[data-layout="ipad"] .header-tool-label {
+        display: none !important;
+    }
+}
+
+html[data-layout="ipad"] #app-shell {
+    max-width: 1080px;
+    margin-left: auto;
+    margin-right: auto;
+    flex-direction: row !important;
+}
+
+html[data-layout="ipad"] #main-content {
+    max-width: 100%;
+    padding: 1.5rem 1.25rem;
+}
+
+html[data-layout="ipad"] .layout-controls-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+}
+
+html[data-layout="ipad"] .layout-controls-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+html[data-layout="ipad"] #formula-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+html[data-layout="ipad"] .touch-target,
+html[data-layout="ipad"] select {
+    min-height: 44px;
+}
+
+html[data-layout="ipad"] .split-tool-panel {
+    position: sticky !important;
+    top: calc(var(--header-height) + var(--ipad-subnav-height)) !important;
+    inset: auto !important;
+    height: calc(100vh - var(--header-height) - var(--ipad-subnav-height)) !important;
+    width: 48% !important;
+    min-width: 340px !important;
+}
+
+html[data-layout="ipad"] .split-tool-panel.panel-expanded {
+    width: 66% !important;
+}
+
+html[data-layout="ipad"] .panel-expand-btn {
+    display: inline-flex !important;
+}
+
+/* Handy Layout (Mobil: einspaltig, Bottom-Tabbar, Vollbild-Panels) */
+html[data-layout="handy"] #header-inner {
+    max-width: 460px;
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+}
+
+html[data-layout="handy"] #desktop-nav,
+html[data-layout="handy"] #ipad-subnav {
+    display: none !important;
+}
+
+html[data-layout="handy"] #handy-bottom-nav {
+    display: flex !important;
+}
+
+html[data-layout="handy"] .header-brand-sub,
+html[data-layout="handy"] .header-tool-label {
+    display: none !important;
+}
+
+html[data-layout="handy"] #header-brand-title {
+    font-size: 0.9rem;
+}
+
+html[data-layout="handy"] body {
+    padding-bottom: 5rem;
+}
+
+html[data-layout="handy"] #app-shell {
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+    flex-direction: column !important;
+}
+
+html[data-layout="handy"] #main-content {
+    max-width: 100%;
+    padding: 1rem 0.75rem 2rem;
+}
+
+html[data-layout="handy"] .layout-controls-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+}
+
+html[data-layout="handy"] .layout-controls-grid,
+html[data-layout="handy"] #formula-grid {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+}
+
+html[data-layout="handy"] .handy-hide-label {
+    display: none !important;
+}
+
+html[data-layout="handy"] .split-tool-panel {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100dvh !important;
+    z-index: 50 !important;
+}
+
+html[data-layout="handy"] .panel-expand-btn {
+    display: none !important;
+}
+
+html[data-layout="handy"] #toast {
+    bottom: 5.25rem !important;
+    right: 0.75rem !important;
+    left: 0.75rem !important;
+    text-align: center;
+}
+
+/* ============================================================================
+   PRINT / PDF EXPORT (LIGHT-SAFE EVEN WHEN DARK MODE IS ACTIVE)
+   ============================================================================ */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    html,
+    body,
+    html.dark,
+    html.dark body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding-bottom: 0 !important;
+    }
+
+    #app-shell,
+    #main-content {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    article,
+    .print-surface {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+    }
+
+    article *,
+    .print-surface * {
+        color: #111827 !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    .print-banner {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1.5px solid #cbd5e1 !important;
+        box-shadow: none !important;
+    }
+
+    .print-banner * {
+        color: #0f172a !important;
+    }
+
+    .print-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
