@@ -1,5 +1,5 @@
 /* ============================================================================
-   Main Application Controller: Navigation, Adaptive Layout Engine, Theme & Init
+   Main Application Controller: Navigation, 3 Device Layouts, Theme & Init
    ============================================================================ */
 (function (root) {
     'use strict';
@@ -26,15 +26,15 @@
             if (!btn) return;
             const isSelected = MT.state.layoutMode === mode;
             const isAutoActive = MT.state.layoutMode === 'auto' && mode === resolved;
-            const sizeCls = mode === 'auto' ? 'px-2 py-1 text-[11px] font-bold' : 'p-1.5';
+            const sizeCls = mode === 'auto' ? 'whitespace-nowrap px-1.5 py-1 text-[11px] font-medium' : 'p-1';
 
             btn.setAttribute('aria-pressed', String(isSelected));
             if (isSelected) {
-                btn.className = `lay-btn ${sizeCls} rounded-lg transition-all bg-indigo-600 text-white shadow-sm`;
+                btn.className = `lay-btn ${sizeCls} rounded-md transition-colors ui-btn-primary`;
             } else if (isAutoActive) {
-                btn.className = `lay-btn ${sizeCls} rounded-lg transition-all bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300`;
+                btn.className = `lay-btn ${sizeCls} rounded-md transition-colors ui-seg-hint`;
             } else {
-                btn.className = `lay-btn ${sizeCls} rounded-lg transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white`;
+                btn.className = `lay-btn ${sizeCls} rounded-md transition-colors ui-seg-inactive`;
             }
         });
     }
@@ -44,10 +44,10 @@
         try { localStorage.setItem('q2_layout_mode', mode); } catch (e) {}
         applyLayout();
         const labels = {
-            auto: `Auto-Layout aktiv (${MT.state.activeLayout.toUpperCase()} erkannt)`,
-            pc: 'PC-Layout aktiviert',
-            ipad: 'iPad-Layout aktiviert',
-            handy: 'Handy-Layout aktiviert'
+            auto: `Auto-Layout (${MT.state.activeLayout.toUpperCase()})`,
+            pc: 'PC-Layout',
+            ipad: 'iPad-Layout',
+            handy: 'Handy-Layout'
         };
         showToast(labels[mode]);
     }
@@ -64,13 +64,13 @@
             [dBtn, mBtn, hBtn].forEach(b => b && b.setAttribute('aria-current', active ? 'page' : 'false'));
 
             if (active) {
-                dBtn.className = 'nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
-                mBtn.className = 'mnav-btn touch-target flex-1 py-2.5 px-2 rounded-xl text-sm font-semibold text-center whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm';
-                hBtn.className = 'hnav-btn flex-1 py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-0.5 transition-all bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400';
+                dBtn.className = 'nav-btn whitespace-nowrap px-3 py-1 rounded-md text-[13px] font-medium transition-colors ui-seg-active';
+                mBtn.className = 'mnav-btn touch-target flex-1 py-2 px-3 rounded-lg text-sm font-medium text-center whitespace-nowrap transition-colors ui-btn-primary';
+                hBtn.className = 'hnav-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold flex flex-col items-center gap-0.5 transition-colors ui-seg-hint';
             } else {
-                dBtn.className = 'nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
-                mBtn.className = 'mnav-btn touch-target flex-1 py-2.5 px-2 rounded-xl text-sm font-semibold text-center whitespace-nowrap transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
-                hBtn.className = 'hnav-btn flex-1 py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-0.5 transition-all text-slate-500 dark:text-slate-400';
+                dBtn.className = 'nav-btn whitespace-nowrap px-3 py-1 rounded-md text-[13px] font-medium transition-colors ui-seg-inactive';
+                mBtn.className = 'mnav-btn touch-target flex-1 py-2 px-3 rounded-lg text-sm font-medium text-center whitespace-nowrap transition-colors ui-btn-ghost';
+                hBtn.className = 'hnav-btn flex-1 py-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-0.5 transition-colors ui-seg-inactive';
             }
         });
 
@@ -83,15 +83,10 @@
         if (scope === 'practice') MT.state.practiceDiff = diff;
         else MT.state.examDiff = diff;
 
-        const activeCls = scope === 'practice'
-            ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500'
-            : 'border-violet-500 bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 ring-1 ring-violet-500';
-        const inactiveCls = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
-
         document.querySelectorAll(`.diff-btn-${scope}`).forEach(btn => {
             const isSelected = btn.dataset.diff === diff;
             btn.setAttribute('aria-pressed', String(isSelected));
-            btn.className = `diff-btn-${scope} touch-target py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all flex flex-col items-center justify-center leading-tight ${isSelected ? activeCls : inactiveCls}`;
+            btn.className = `diff-btn-${scope} touch-target py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${isSelected ? 'ui-seg-active' : 'ui-seg-inactive'}`;
         });
     }
 
@@ -100,7 +95,7 @@
         try { localStorage.setItem('q2_theme', isDark ? 'dark' : 'light'); } catch (e) {}
     }
 
-    // Expose clean global functions for HTML event handlers
+    // Global bridges for HTML event handlers
     Object.assign(root, {
         switchTab,
         setLayoutMode,
@@ -133,7 +128,6 @@
         clearFormelsammlungSearch: MT.panels.clearFormelsammlungSearch
     });
 
-    // Initialization
     if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         window.addEventListener('DOMContentLoaded', () => {
             try {

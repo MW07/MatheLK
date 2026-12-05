@@ -1,5 +1,5 @@
 /* ============================================================================
-   UI Card Builders, Individual Sub-Task Solutions & PDF Export (Solutions on Next Page)
+   UI Card Builders, Individual Sub-Task Solutions & PDF Export (Editorial UI)
    ============================================================================ */
 (function (root) {
     'use strict';
@@ -9,19 +9,24 @@
 
     function diffBadge(diff) {
         const map = {
-            einfach: { label: 'Einfach · Verstehen', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' },
-            mittel: { label: 'Mittel · Klausur (GK)', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300' },
-            schwer: { label: 'Schwer · LK-Niveau', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300' }
+            einfach: 'Einfach',
+            mittel: 'Mittel · GK',
+            schwer: 'Schwer · LK'
         };
-        const d = map[diff] || map.mittel;
-        return `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${d.cls}">${d.label}</span>`;
+        const label = map[diff] || map.mittel;
+        return `<span class="ui-tag-neutral px-2 py-0.5 rounded text-[11px] font-medium">${label}</span>`;
     }
 
     function partBadge(part) {
         if (part === 'A') {
-            return `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300">Teil A · Ohne TR</span>`;
+            return `<span class="ui-tag-neutral px-2 py-0.5 rounded text-[11px] font-medium">Teil A · ohne TR</span>`;
         }
-        return `<button type="button" onclick="toggleGeoGebra(true)" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-300 hover:bg-violet-200 dark:hover:bg-violet-800/60 transition-colors" title="GeoGebra Classic öffnen">Teil B · Mit TR / GeoGebra ↗</button>`;
+        return `<button type="button" onclick="toggleGeoGebra(true)" class="ui-formula-chip px-2 py-0.5 rounded text-[11px] font-medium" title="GeoGebra Classic öffnen">Teil B · GTR ↗</button>`;
+    }
+
+    function catBadge(category) {
+        const cls = category === 'Analysis' ? 'ui-tag-analysis' : 'ui-tag-stochastik';
+        return `<span class="${cls} px-2 py-0.5 rounded text-[11px] font-medium">${category}</span>`;
     }
 
     function renderFormulaChips(formulaIds) {
@@ -29,8 +34,7 @@
             const f = MT.FORMULAS[fid];
             if (!f) return '';
             return `
-                <button type="button" onclick="openFormulaModal('${fid}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/80 border border-indigo-200 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition-all shadow-sm">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+                <button type="button" onclick="openFormulaModal('${fid}')" class="ui-formula-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium">
                     <span>${f.title}</span>
                 </button>
             `;
@@ -73,31 +77,31 @@
         const itemsHTML = steps.map((step, idx) => {
             const itemId = `${uid}-s${idx}`;
             return `
-            <div class="rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/35 dark:bg-emerald-950/15 overflow-hidden">
-                <button type="button" onclick="toggleSolutionStep('${itemId}')" id="sol-step-btn-${itemId}" aria-expanded="false" aria-controls="sol-step-body-${itemId}" class="sol-item-btn w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-semibold text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100/60 dark:hover:bg-emerald-900/30 transition-colors">
-                    <span class="flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-md bg-emerald-600/15 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">${idx + 1}</span>
-                        <span>Lösung zu <strong>${step.label}</strong> <span class="sol-btn-hint font-normal opacity-75">anzeigen</span></span>
+            <div class="sol-item">
+                <button type="button" onclick="toggleSolutionStep('${itemId}')" id="sol-step-btn-${itemId}" aria-expanded="false" aria-controls="sol-step-body-${itemId}" class="sol-item-btn w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left text-xs sm:text-[13px] font-medium">
+                    <span class="flex items-center gap-2.5">
+                        <span class="ui-tag-neutral w-5 h-5 rounded text-[11px] font-mono font-medium flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span>${step.label} <span class="sol-btn-hint ui-ink-muted font-normal">· Lösung anzeigen</span></span>
                     </span>
-                    <svg class="sol-chevron w-4 h-4 text-emerald-600 dark:text-emerald-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                    <svg class="sol-chevron w-3.5 h-3.5 ui-ink-muted transition-transform duration-150 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
                 </button>
-                <div id="sol-step-body-${itemId}" class="sol-item-body hidden p-3.5 sm:p-4 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                <div id="sol-step-body-${itemId}" class="sol-item-body hidden px-4 py-3.5 text-sm leading-relaxed">
                     ${step.html}
                 </div>
             </div>`;
         }).join('');
 
         return `
-        <div id="sol-box-${uid}" class="sol-group px-5 sm:px-6 py-4 bg-slate-50/70 dark:bg-slate-800/25 border-t border-slate-200 dark:border-slate-800 space-y-2.5 no-print">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                    Lösungen einzeln einblenden (${steps.length} ${steps.length === 1 ? 'Teil' : 'Teile'})
+        <div id="sol-box-${uid}" class="sol-drawer sol-group px-5 sm:px-6 py-4 space-y-2.5 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-medium uppercase tracking-wider ui-ink-muted">
+                    Rechenwege (${steps.length} ${steps.length === 1 ? 'Teil' : 'Teile'})
                 </span>
-                <button type="button" onclick="toggleCardSolutions('${uid}')" id="sol-btn-${uid}" aria-expanded="false" class="sol-card-all-btn px-3 py-1 rounded-lg bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-semibold transition-all">
-                    Alle Lösungen anzeigen
+                <button type="button" onclick="toggleCardSolutions('${uid}')" id="sol-btn-${uid}" aria-expanded="false" class="ui-btn-secondary px-2.5 py-1 rounded-md text-xs font-medium">
+                    Alle anzeigen
                 </button>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-1.5">
                 ${itemsHTML}
             </div>
         </div>`;
@@ -109,62 +113,54 @@
 
     function buildTaskCardHTML(task, diff, uid, isExamMode, options = {}) {
         const promptRendered = renderMathString(task.prompt);
-        const accentBorder = task.part === 'A'
-            ? 'border-l-4 border-l-teal-500/80'
-            : 'border-l-4 border-l-violet-500/80';
-        const partLabel = task.part === 'A' ? 'Teil A · Ohne TR' : 'Teil B · Mit TR / GeoGebra';
+        const partLabel = task.part === 'A' ? 'Teil A · ohne TR' : 'Teil B · mit TR / GeoGebra';
 
         const quickRefreshBtn = options.showQuickRefresh
-            ? `<button type="button" onclick="generateSingleTask()" class="touch-target px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/70 text-xs font-semibold transition-all inline-flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+            ? `<button type="button" onclick="generateSingleTask()" class="ui-btn-secondary touch-target px-3.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
                     Neue Variation
                </button>`
             : '';
 
         return `
-        <article data-task-card="${uid}" data-task-label="Aufgabe ${escapeAttr(task.num)}" data-task-title="${escapeAttr(task.title)}" data-task-points="${task.points} BE" data-task-part="${partLabel}" class="animate-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 ${accentBorder} shadow-sm hover:shadow-md transition-shadow overflow-hidden print-break">
-            <!-- Card Header -->
-            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-3">
-                <div class="space-y-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-md bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold">Aufgabe ${task.num}</span>
+        <article data-task-card="${uid}" data-task-label="Aufgabe ${escapeAttr(task.num)}" data-task-title="${escapeAttr(task.title)}" data-task-points="${task.points} BE" data-task-part="${partLabel}" class="animate-card ui-surface rounded-xl overflow-hidden print-break">
+            <!-- Header -->
+            <div class="px-5 sm:px-6 pt-5 pb-4 border-b flex items-start justify-between gap-4" style="border-color: var(--border-hairline);">
+                <div class="space-y-1.5 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-mono text-xs font-semibold ui-ink-primary">Aufgabe ${task.num}</span>
+                        <span class="ui-ink-muted text-xs">·</span>
                         ${partBadge(task.part)}
-                        <span class="px-2.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold">${task.category}</span>
+                        ${catBadge(task.category)}
                         ${!isExamMode ? diffBadge(diff) : ''}
                     </div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${task.title}</h3>
+                    <h2 class="text-[15px] sm:text-base font-semibold tracking-tight ui-ink-primary leading-snug">${task.title}</h2>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="exportCardToPDF('${uid}')" class="no-print px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors" title="Diese Aufgabe + Lösungen auf Folgeseite als PDF speichern">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/></svg>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="exportCardToPDF('${uid}')" class="ui-btn-ghost no-print px-2.5 py-1 rounded-md text-xs font-medium inline-flex items-center gap-1" title="Aufgabenstellung + Lösungen auf Folgeseite als PDF speichern">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/></svg>
                         <span>PDF</span>
                     </button>
-                    <div class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
-                        ${task.points} BE
-                    </div>
+                    <span class="ui-tag-neutral font-mono text-xs font-medium px-2.5 py-1 rounded-md">${task.points} BE</span>
                 </div>
             </div>
 
-            <!-- Required Formulas Banner -->
-            <div class="px-5 py-3 bg-indigo-50/40 dark:bg-indigo-950/20 border-b border-slate-200 dark:border-slate-800 no-print">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-2">
-                    Benötigte Systeme &amp; Formeln (klicken für Erklärung):
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    ${renderFormulaChips(task.formulas)}
-                </div>
-            </div>
-
-            <!-- Task Prompt -->
-            <div class="task-prompt-body p-5 sm:p-6 text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 space-y-2">
+            <!-- Prompt -->
+            <div class="task-prompt-body px-5 sm:px-6 py-5 text-sm sm:text-[15px] leading-relaxed ui-ink-primary space-y-2.5">
                 ${promptRendered}
+            </div>
+
+            <!-- Quiet Formula Reference Row -->
+            <div class="px-5 sm:px-6 pb-4 flex flex-wrap items-center gap-1.5 no-print">
+                <span class="text-[11px] font-medium ui-ink-muted mr-1">Hilfen:</span>
+                ${renderFormulaChips(task.formulas)}
             </div>
 
             <!-- Individual Collapsible Solutions -->
             ${buildIndividualSolutionsSection(task.solution, uid)}
 
             ${quickRefreshBtn ? `
-            <div class="px-5 py-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-end gap-2 no-print">
+            <div class="px-5 sm:px-6 py-3 border-t flex items-center justify-end no-print" style="border-color: var(--border-hairline);">
                 ${quickRefreshBtn}
             </div>` : ''}
         </article>`;
@@ -172,48 +168,42 @@
 
     function buildWinTaskCardHTML(task, uid) {
         const promptRendered = renderMathString(task.prompt);
-        const originBadge = task.isOriginal
-            ? `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">Original vom Blatt</span>`
-            : `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">Neu generiert (Variation)</span>`;
-        const accentBorder = task.part === 'A'
-            ? 'border-l-4 border-l-teal-500/80'
-            : 'border-l-4 border-l-emerald-500/80';
-        const partLabel = task.part === 'A' ? 'Teil A · Ohne TR' : 'Teil B · Mit TR / GeoGebra';
+        const originLabel = task.isOriginal ? 'Original' : 'Variation';
+        const partLabel = task.part === 'A' ? 'Teil A · ohne TR' : 'Teil B · mit TR / GeoGebra';
 
         return `
-        <article data-win-key="${task.key}" data-task-card="${uid}" data-task-label="${escapeAttr(task.num)}" data-task-title="${escapeAttr(task.title)}" data-task-points="${task.points} BE" data-task-part="${partLabel}" class="animate-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 ${accentBorder} shadow-sm hover:shadow-md transition-shadow overflow-hidden print-break">
-            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-3">
-                <div class="space-y-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-md bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold">${task.num}</span>
+        <article data-win-key="${task.key}" data-task-card="${uid}" data-task-label="${escapeAttr(task.num)}" data-task-title="${escapeAttr(task.title)}" data-task-points="${task.points} BE" data-task-part="${partLabel}" class="animate-card ui-surface rounded-xl overflow-hidden print-break">
+            <div class="px-5 sm:px-6 pt-5 pb-4 border-b flex flex-wrap items-start justify-between gap-3" style="border-color: var(--border-hairline);">
+                <div class="space-y-1.5 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-mono text-xs font-semibold ui-ink-primary">${task.num}</span>
+                        <span class="ui-ink-muted text-xs">·</span>
                         ${partBadge(task.part)}
-                        ${originBadge}
-                        <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">${task.points} BE</span>
+                        <span class="ui-tag-neutral px-2 py-0.5 rounded text-[11px] font-medium">${originLabel}</span>
+                        <span class="ui-tag-neutral font-mono px-2 py-0.5 rounded text-[11px] font-medium">${task.points} BE</span>
                     </div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${task.title}</h3>
+                    <h2 class="text-[15px] sm:text-base font-semibold tracking-tight ui-ink-primary leading-snug">${task.title}</h2>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 no-print">
-                    <button type="button" onclick="exportCardToPDF('${uid}')" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 inline-flex items-center gap-1.5 transition-colors" title="Dieses Arbeitsblatt + Lösungen auf Folgeseite als PDF speichern">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/></svg>
+                <div class="flex flex-wrap items-center gap-1.5 no-print shrink-0">
+                    <button type="button" onclick="exportCardToPDF('${uid}')" class="ui-btn-ghost px-2.5 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1" title="Arbeitsblatt + Lösungen auf Folgeseite als PDF speichern">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/></svg>
                         <span>PDF</span>
                     </button>
-                    ${!task.isOriginal ? `<button type="button" onclick="setSingleWinTask('${task.key}', true)" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors">Original</button>` : ''}
-                    <button type="button" onclick="setSingleWinTask('${task.key}', false)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                        Neu generieren
+                    ${!task.isOriginal ? `<button type="button" onclick="setSingleWinTask('${task.key}', true)" class="ui-btn-secondary px-2.5 py-1.5 rounded-md text-xs font-medium">Original</button>` : ''}
+                    <button type="button" onclick="setSingleWinTask('${task.key}', false)" class="ui-btn-secondary px-2.5 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                        Neu
                     </button>
                 </div>
             </div>
 
-            <div class="px-5 py-3 bg-indigo-50/40 dark:bg-indigo-950/20 border-b border-slate-200 dark:border-slate-800 no-print">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-2">
-                    Benötigte Systeme &amp; Formeln (klicken für Erklärung):
-                </div>
-                <div class="flex flex-wrap gap-2">${renderFormulaChips(task.formulas)}</div>
+            <div class="task-prompt-body px-5 sm:px-6 py-5 text-sm sm:text-[15px] leading-relaxed ui-ink-primary space-y-2.5">
+                ${promptRendered}
             </div>
 
-            <div class="task-prompt-body p-5 sm:p-6 text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 space-y-2">
-                ${promptRendered}
+            <div class="px-5 sm:px-6 pb-4 flex flex-wrap items-center gap-1.5 no-print">
+                <span class="text-[11px] font-medium ui-ink-muted mr-1">Hilfen:</span>
+                ${renderFormulaChips(task.formulas)}
             </div>
 
             ${buildIndividualSolutionsSection(task.solution, uid)}
@@ -228,7 +218,7 @@
         const bodies = cardEl.querySelectorAll('.sol-item-body');
         const allOpen = bodies.length > 0 && Array.from(bodies).every(b => !b.classList.contains('hidden'));
         allBtn.setAttribute('aria-expanded', String(allOpen));
-        allBtn.textContent = allOpen ? 'Alle Lösungen ausblenden' : 'Alle Lösungen anzeigen';
+        allBtn.textContent = allOpen ? 'Alle ausblenden' : 'Alle anzeigen';
     }
 
     function toggleSolutionStep(itemId, forceOpen) {
@@ -239,7 +229,7 @@
         body.classList.toggle('hidden', !shouldOpen);
         btn.setAttribute('aria-expanded', String(shouldOpen));
         const hint = btn.querySelector('.sol-btn-hint');
-        if (hint) hint.textContent = shouldOpen ? 'ausblenden' : 'anzeigen';
+        if (hint) hint.textContent = shouldOpen ? '· ausblenden' : '· Lösung anzeigen';
         syncCardToggleButton(btn.closest('article[data-task-card]'));
     }
 
@@ -267,7 +257,7 @@
             toggleSolutionStep(itemId, anyHidden);
         });
         if (triggerBtn) {
-            triggerBtn.textContent = anyHidden ? 'Alle Lösungen ausblenden' : 'Alle Lösungen anzeigen';
+            triggerBtn.textContent = anyHidden ? 'Alle ausblenden' : 'Alle Lösungen';
         }
     }
 
@@ -292,15 +282,15 @@
             const part = card.dataset.taskPart || '';
             const promptEl = card.querySelector('.task-prompt-body');
             return `
-                <section class="print-break mb-6 pb-5 border-b border-slate-300">
+                <section class="print-break mb-6 pb-5 border-b border-zinc-300">
                     <div class="flex items-baseline justify-between gap-4 mb-2">
                         <div>
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">${label} · ${part}</span>
-                            <h2 class="text-base font-bold text-slate-900">${title}</h2>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-600">${label} · ${part}</span>
+                            <h2 class="text-base font-bold text-zinc-900">${title}</h2>
                         </div>
-                        <span class="text-xs font-bold px-2.5 py-1 rounded border border-slate-400 text-slate-800 shrink-0">${points}</span>
+                        <span class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded border border-zinc-400 text-zinc-800 shrink-0">${points}</span>
                     </div>
-                    <div class="text-sm leading-relaxed text-slate-900 space-y-2">
+                    <div class="text-sm leading-relaxed text-zinc-900 space-y-2">
                         ${promptEl ? promptEl.innerHTML : ''}
                     </div>
                 </section>
@@ -314,9 +304,9 @@
             const combined = stepBodies.map(el => el.innerHTML).join('');
             return `
                 <section class="mb-6">
-                    <div class="mb-2 pb-1 border-b border-slate-300">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Musterlösung · ${label}</span>
-                        <h3 class="text-sm font-bold text-slate-900">${title}</h3>
+                    <div class="mb-2 pb-1 border-b border-zinc-300">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-zinc-600">Musterlösung · ${label}</span>
+                        <h3 class="text-sm font-bold text-zinc-900">${title}</h3>
                     </div>
                     <div class="text-sm leading-relaxed space-y-2">
                         ${combined}
@@ -326,27 +316,25 @@
         }).join('');
 
         sheet.innerHTML = `
-            <div class="max-w-4xl mx-auto px-4 py-2 text-slate-900">
-                <!-- SEITE 1 ff.: AUFGABENSTELLUNG -->
-                <header class="mb-6 pb-3 border-b-2 border-slate-800 flex items-end justify-between gap-4">
+            <div class="max-w-4xl mx-auto px-4 py-2 text-zinc-900">
+                <header class="mb-6 pb-3 border-b-2 border-zinc-900 flex items-end justify-between gap-4">
                     <div>
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Mathe Q2 Klausur-Trainer · Aufgabenstellung</div>
-                        <h1 class="text-xl font-extrabold text-slate-900">${docTitle}</h1>
-                        ${docSubtitle ? `<p class="text-xs text-slate-600 mt-0.5">${docSubtitle}</p>` : ''}
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Mathe Q2 · Aufgabenstellung</div>
+                        <h1 class="text-xl font-bold text-zinc-900">${docTitle}</h1>
+                        ${docSubtitle ? `<p class="text-xs text-zinc-600 mt-0.5">${docSubtitle}</p>` : ''}
                     </div>
-                    <div class="text-xs text-slate-500 shrink-0">Datum: ${dateStr}</div>
+                    <div class="text-xs text-zinc-500 shrink-0">${dateStr}</div>
                 </header>
                 <div>${tasksHTML}</div>
 
-                <!-- FOLGESEITE ff.: LÖSUNGEN & RECHENWEGE -->
                 <section class="print-solutions-page">
-                    <header class="mb-6 pb-3 border-b-2 border-slate-800 flex items-end justify-between gap-4">
+                    <header class="mb-6 pb-3 border-b-2 border-zinc-900 flex items-end justify-between gap-4">
                         <div>
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Mathe Q2 Klausur-Trainer · Musterlösungen</div>
-                            <h1 class="text-xl font-extrabold text-slate-900">Lösungen &amp; kleinschrittige Rechenwege</h1>
-                            <p class="text-xs text-slate-600 mt-0.5">${docTitle}</p>
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Mathe Q2 · Musterlösungen</div>
+                            <h1 class="text-xl font-bold text-zinc-900">Lösungen &amp; Rechenwege</h1>
+                            <p class="text-xs text-zinc-600 mt-0.5">${docTitle}</p>
                         </div>
-                        <div class="text-xs text-slate-500 shrink-0">Datum: ${dateStr}</div>
+                        <div class="text-xs text-zinc-500 shrink-0">${dateStr}</div>
                     </header>
                     <div>${solutionsHTML}</div>
                 </section>
@@ -381,6 +369,7 @@
     MT.cards = {
         diffBadge,
         partBadge,
+        catBadge,
         renderFormulaChips,
         buildTaskCardHTML,
         buildWinTaskCardHTML,

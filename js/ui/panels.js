@@ -1,5 +1,5 @@
 /* ============================================================================
-   Split Tool Panels: GeoGebra Classic & Offizielle Formelsammlung (abitur.nrw)
+   Split Tool Panels: GeoGebra Classic & Formelsammlung (Editorial UI)
    ============================================================================ */
 (function (root) {
     'use strict';
@@ -29,13 +29,13 @@
                 MT.state.ggbLoaded = true;
             }
             panel.classList.remove('hidden');
-            dot.className = 'w-2 h-2 rounded-full bg-emerald-500 transition-colors';
-            btn.classList.add('ring-2', 'ring-indigo-500');
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 transition-colors shrink-0';
+            btn.classList.add('ui-tool-active');
             btn.setAttribute('aria-expanded', 'true');
         } else {
             panel.classList.add('hidden');
-            dot.className = 'w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 transition-colors';
-            btn.classList.remove('ring-2', 'ring-indigo-500');
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-neutral-400/50 transition-colors shrink-0';
+            btn.classList.remove('ui-tool-active');
             btn.setAttribute('aria-expanded', 'false');
         }
         syncSplitPanelScrollLock();
@@ -46,7 +46,7 @@
         const panel = document.getElementById('geogebra-panel');
         const btn = document.getElementById('ggb-expand-btn');
         panel.classList.toggle('panel-expanded', MT.state.ggbExpanded);
-        btn.textContent = MT.state.ggbExpanded ? 'Verkleinern' : 'Vergrößern';
+        btn.textContent = MT.state.ggbExpanded ? 'Schmaler' : 'Breiter';
     }
 
     function toggleFormelsammlung(forceState) {
@@ -66,13 +66,13 @@
                 MT.state.fsLoaded = true;
             }
             panel.classList.remove('hidden');
-            dot.className = 'w-2 h-2 rounded-full bg-emerald-500 transition-colors';
-            btn.classList.add('ring-2', 'ring-amber-500');
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 transition-colors shrink-0';
+            btn.classList.add('ui-tool-active');
             btn.setAttribute('aria-expanded', 'true');
         } else {
             panel.classList.add('hidden');
-            dot.className = 'w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 transition-colors';
-            btn.classList.remove('ring-2', 'ring-amber-500');
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-neutral-400/50 transition-colors shrink-0';
+            btn.classList.remove('ui-tool-active');
             btn.setAttribute('aria-expanded', 'false');
         }
         syncSplitPanelScrollLock();
@@ -83,11 +83,10 @@
         const panel = document.getElementById('formelsammlung-panel');
         const btn = document.getElementById('fs-expand-btn');
         panel.classList.toggle('panel-expanded', MT.state.fsExpanded);
-        btn.textContent = MT.state.fsExpanded ? 'Verkleinern' : 'Vergrößern';
+        btn.textContent = MT.state.fsExpanded ? 'Schmaler' : 'Breiter';
     }
 
     function scrollFormelsammlungTo(secId) {
-        // Suchfilter zurücksetzen, falls das gewünschte Kapitel gerade gefiltert wäre
         const input = document.getElementById('fs-search');
         if (input && input.value.trim()) {
             input.value = '';

@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mathe Q2 Klausur-Trainer – Analysis &amp; Stochastik</title>
+    <title>Mathe Q2 · Klausur-Trainer</title>
 
-    <!-- Prevent Theme Flash (FOUC) on Dark Mode Reload -->
+    <!-- Prevent Theme Flash (FOUC) -->
     <script>
         try {
             if (localStorage.getItem('q2_theme') === 'dark') {
@@ -14,7 +14,7 @@
         } catch (e) {}
     </script>
 
-    <!-- Preconnects for Faster External Asset Loading -->
+    <!-- Preconnects -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -35,17 +35,17 @@
         };
     </script>
 
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Typography: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <!-- KaTeX for Crisp Mathematical Formulas -->
+    <!-- KaTeX -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 
-    <!-- Project Stylesheet -->
+    <!-- Design System Stylesheet -->
     <link rel="stylesheet" href="css/styles.css">
 
-    <!-- Modular Application Scripts (works via file:// and HTTP) -->
+    <!-- Modular Application Scripts -->
     <script defer src="js/state.js"></script>
     <script defer src="js/math-utils.js"></script>
     <script defer src="js/data/formulas.js"></script>
@@ -62,423 +62,393 @@
     <script defer src="js/ui/panels.js"></script>
     <script defer src="js/app.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+<body class="min-h-screen flex flex-col transition-colors duration-150">
 
-    <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 no-print">
-        <div id="header-inner" class="max-w-[1600px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-3">
+    <!-- ========================================================= -->
+    <!-- TOP BAR (MINIMAL, CLEAN, ZERO OVERFLOW)                   -->
+    <!-- ========================================================= -->
+    <header class="ui-header sticky top-0 z-30 no-print">
+        <div id="header-inner" class="mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
             <!-- Brand -->
-            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 font-bold text-base shrink-0 select-none">
-                    ∫x
+            <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+                <div class="ui-btn-primary w-7 h-7 rounded-md flex items-center justify-center font-mono font-semibold text-xs select-none shrink-0">
+                    Q2
                 </div>
-                <div class="min-w-0">
-                    <h1 id="header-brand-title" class="font-bold text-sm sm:text-base leading-tight tracking-tight truncate whitespace-nowrap">Mathe Q2 Trainer</h1>
-                    <p class="header-brand-sub text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block handy-hide-label truncate">1. HJ · 2. Klausur (Analysis &amp; Stochastik)</p>
-                </div>
+                <span class="font-semibold text-sm sm:text-[15px] tracking-tight whitespace-nowrap ui-ink-primary">Mathe Trainer</span>
             </div>
 
-            <!-- Main Navigation Tabs (PC) -->
-            <nav id="desktop-nav" aria-label="Hauptnavigation" class="hidden items-center gap-0.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70 shrink-0">
-                <button type="button" onclick="switchTab('practice')" id="nav-practice" class="nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all">
-                    Übungsaufgaben
+            <!-- PC Navigation -->
+            <nav id="desktop-nav" aria-label="Hauptnavigation" class="ui-segmented hidden items-center gap-0.5 p-0.5 rounded-lg shrink-0">
+                <button type="button" onclick="switchTab('practice')" id="nav-practice" class="nav-btn whitespace-nowrap px-3 py-1 rounded-md text-[13px] font-medium transition-colors">
+                    Übungen
                 </button>
-                <button type="button" onclick="switchTab('win')" id="nav-win" class="nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all">
+                <button type="button" onclick="switchTab('win')" id="nav-win" class="nav-btn whitespace-nowrap px-3 py-1 rounded-md text-[13px] font-medium transition-colors">
                     WIN-Blätter
                 </button>
-                <button type="button" onclick="switchTab('exam')" id="nav-exam" class="nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all">
-                    Beispielklausur
+                <button type="button" onclick="switchTab('exam')" id="nav-exam" class="nav-btn whitespace-nowrap px-3 py-1 rounded-md text-[13px] font-medium transition-colors">
+                    Klausur
                 </button>
-                <button type="button" onclick="switchTab('formulas')" id="nav-formulas" class="nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-all">
+                <button type="button" onclick="switchTab('formulas')" id="nav-formulas" class="nav-btn whitespace-nowrap px-3 py-1 rounded-md text-[13px] font-medium transition-colors">
                     Formeln
                 </button>
             </nav>
 
-            <!-- Right Controls -->
-            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <!-- Right Utilities -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <!-- Split Tool Toggles -->
+                <button type="button" onclick="toggleFormelsammlung()" id="fs-toggle-btn" aria-expanded="false" aria-controls="formelsammlung-panel" class="ui-btn-secondary flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap" title="Offizielle Formelsammlung (abitur.nrw)">
+                    <svg class="w-3.5 h-3.5 shrink-0 opacity-75" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+                    <span class="header-tool-label">Formelsammlung</span>
+                    <span id="fs-status-dot" class="w-1.5 h-1.5 rounded-full bg-neutral-400/50 transition-colors shrink-0"></span>
+                </button>
+
+                <button type="button" onclick="toggleGeoGebra()" id="ggb-toggle-btn" aria-expanded="false" aria-controls="geogebra-panel" class="ui-btn-secondary flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap" title="GeoGebra Classic">
+                    <svg class="w-3.5 h-3.5 shrink-0 opacity-75" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6"/></svg>
+                    <span class="header-tool-label">GeoGebra</span>
+                    <span id="ggb-status-dot" class="w-1.5 h-1.5 rounded-full bg-neutral-400/50 transition-colors shrink-0"></span>
+                </button>
+
+                <span class="hidden sm:block w-px h-5 mx-0.5" style="background-color: var(--border-hairline);"></span>
+
                 <!-- Device Layout Switcher (Auto / PC / iPad / Handy) -->
-                <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0" role="group" aria-label="Layout-Modus" title="Layout wechseln (Auto, PC, iPad, Handy)">
-                    <button type="button" onclick="setLayoutMode('auto')" id="lay-auto" class="lay-btn whitespace-nowrap px-2 py-1 rounded-lg text-[11px] font-bold transition-all" title="Automatisch erkennen">Auto</button>
-                    <button type="button" onclick="setLayoutMode('pc')" id="lay-pc" class="lay-btn p-1.5 rounded-lg transition-all" title="PC-Layout" aria-label="PC-Layout">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25A2.25 2.25 0 015.25 3h13.5A2.25 2.25 0 0121 5.25z"/></svg>
+                <div class="ui-segmented flex items-center p-0.5 rounded-lg shrink-0" role="group" aria-label="Geräte-Layout" title="Layout wechseln (Auto, PC, iPad, Handy)">
+                    <button type="button" onclick="setLayoutMode('auto')" id="lay-auto" class="lay-btn whitespace-nowrap px-1.5 py-1 rounded-md text-[11px] font-medium transition-colors" title="Automatisch erkennen">Auto</button>
+                    <button type="button" onclick="setLayoutMode('pc')" id="lay-pc" class="lay-btn p-1 rounded-md transition-colors" title="PC-Layout" aria-label="PC-Layout">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25A2.25 2.25 0 015.25 3h13.5A2.25 2.25 0 0121 5.25z"/></svg>
                     </button>
-                    <button type="button" onclick="setLayoutMode('ipad')" id="lay-ipad" class="lay-btn p-1.5 rounded-lg transition-all" title="iPad-Layout" aria-label="iPad-Layout">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5h3m-6.75 2.25h10.5a2.25 2.25 0 002.25-2.25v-15a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 4.5v15a2.25 2.25 0 002.25 2.25z"/></svg>
+                    <button type="button" onclick="setLayoutMode('ipad')" id="lay-ipad" class="lay-btn p-1 rounded-md transition-colors" title="iPad-Layout" aria-label="iPad-Layout">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5h3m-6.75 2.25h10.5a2.25 2.25 0 002.25-2.25v-15a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 4.5v15a2.25 2.25 0 002.25 2.25z"/></svg>
                     </button>
-                    <button type="button" onclick="setLayoutMode('handy')" id="lay-handy" class="lay-btn p-1.5 rounded-lg transition-all" title="Handy-Layout" aria-label="Handy-Layout">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/></svg>
+                    <button type="button" onclick="setLayoutMode('handy')" id="lay-handy" class="lay-btn p-1 rounded-md transition-colors" title="Handy-Layout" aria-label="Handy-Layout">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/></svg>
                     </button>
                 </div>
 
-                <!-- Formelsammlung (abitur.nrw) Toggle Button -->
-                <button type="button" onclick="toggleFormelsammlung()" id="fs-toggle-btn" aria-expanded="false" aria-controls="formelsammlung-panel" class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/70 border border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300 text-xs font-semibold whitespace-nowrap transition-all" title="Offizielle Formelsammlung (abitur.nrw) ein- oder ausblenden">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
-                    <span class="header-tool-label hidden sm:inline handy-hide-label">Formelsammlung</span>
-                    <span id="fs-status-dot" class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 transition-colors shrink-0"></span>
-                </button>
-
-                <!-- GeoGebra Classic Toggle Button -->
-                <button type="button" onclick="toggleGeoGebra()" id="ggb-toggle-btn" aria-expanded="false" aria-controls="geogebra-panel" class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 border border-indigo-200 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 text-xs font-semibold whitespace-nowrap transition-all" title="GeoGebra Classic ein- oder ausblenden">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6"/></svg>
-                    <span class="header-tool-label hidden sm:inline handy-hide-label">GeoGebra</span>
-                    <span id="ggb-status-dot" class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 transition-colors shrink-0"></span>
-                </button>
-
-                <!-- Dark Mode Toggle -->
-                <button type="button" onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors shrink-0" aria-label="Farbschema wechseln" title="Cremeweiß / Grau-Darkmode umschalten">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+                <!-- Light / Dark Theme Toggle -->
+                <button type="button" onclick="toggleDarkMode()" class="ui-btn-secondary p-1.5 rounded-lg shrink-0" aria-label="Hell- / Dunkelmodus wechseln" title="Hell / Dunkel umschalten">
+                    <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
                 </button>
             </div>
         </div>
 
-        <!-- iPad Sub-Navigation Bar (Touch-optimierte Leiste) -->
-        <nav id="ipad-subnav" aria-label="Tablet-Navigation" class="hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-            <div id="ipad-subnav-inner" class="mx-auto px-4 py-2 flex items-center gap-2">
-                <button type="button" onclick="switchTab('practice')" id="mnav-practice" class="mnav-btn touch-target flex-1 py-2.5 px-2 rounded-xl text-sm font-semibold text-center whitespace-nowrap transition-all">
-                    Übungsaufgaben
+        <!-- iPad Sub-Navigation -->
+        <nav id="ipad-subnav" aria-label="Tablet-Navigation" class="hidden border-t" style="background-color: var(--bg-surface); border-color: var(--border-hairline);">
+            <div id="ipad-subnav-inner" class="mx-auto px-4 py-1.5 flex items-center gap-1.5">
+                <button type="button" onclick="switchTab('practice')" id="mnav-practice" class="mnav-btn touch-target flex-1 py-2 px-3 rounded-lg text-sm font-medium text-center whitespace-nowrap transition-colors">
+                    Übungen
                 </button>
-                <button type="button" onclick="switchTab('win')" id="mnav-win" class="mnav-btn touch-target flex-1 py-2.5 px-2 rounded-xl text-sm font-semibold text-center whitespace-nowrap transition-all">
+                <button type="button" onclick="switchTab('win')" id="mnav-win" class="mnav-btn touch-target flex-1 py-2 px-3 rounded-lg text-sm font-medium text-center whitespace-nowrap transition-colors">
                     WIN-Blätter
                 </button>
-                <button type="button" onclick="switchTab('exam')" id="mnav-exam" class="mnav-btn touch-target flex-1 py-2.5 px-2 rounded-xl text-sm font-semibold text-center whitespace-nowrap transition-all">
-                    Beispielklausur
+                <button type="button" onclick="switchTab('exam')" id="mnav-exam" class="mnav-btn touch-target flex-1 py-2 px-3 rounded-lg text-sm font-medium text-center whitespace-nowrap transition-colors">
+                    Klausur
                 </button>
-                <button type="button" onclick="switchTab('formulas')" id="mnav-formulas" class="mnav-btn touch-target flex-1 py-2.5 px-2 rounded-xl text-sm font-semibold text-center whitespace-nowrap transition-all">
-                    Formeln &amp; Systeme
+                <button type="button" onclick="switchTab('formulas')" id="mnav-formulas" class="mnav-btn touch-target flex-1 py-2 px-3 rounded-lg text-sm font-medium text-center whitespace-nowrap transition-colors">
+                    Formeln
                 </button>
             </div>
         </nav>
     </header>
 
-    <!-- Handy Bottom Navigation Bar (Daumen-optimiert) -->
-    <nav id="handy-bottom-nav" aria-label="Mobile Navigation" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-2 py-2 gap-1.5 shadow-lg no-print">
-        <button type="button" onclick="switchTab('practice')" id="hnav-practice" class="hnav-btn flex-1 py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-0.5 transition-all">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+    <!-- Handy Bottom Navigation -->
+    <nav id="handy-bottom-nav" aria-label="Mobile Navigation" class="hidden fixed bottom-0 inset-x-0 z-30 border-t px-2 py-1.5 gap-1 no-print" style="background-color: var(--bg-surface); border-color: var(--border-hairline);">
+        <button type="button" onclick="switchTab('practice')" id="hnav-practice" class="hnav-btn flex-1 py-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-0.5 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
             <span>Üben</span>
         </button>
-        <button type="button" onclick="switchTab('win')" id="hnav-win" class="hnav-btn flex-1 py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-0.5 transition-all">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
+        <button type="button" onclick="switchTab('win')" id="hnav-win" class="hnav-btn flex-1 py-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-0.5 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
             <span>WIN</span>
         </button>
-        <button type="button" onclick="switchTab('exam')" id="hnav-exam" class="hnav-btn flex-1 py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-0.5 transition-all">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+        <button type="button" onclick="switchTab('exam')" id="hnav-exam" class="hnav-btn flex-1 py-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-0.5 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
             <span>Klausur</span>
         </button>
-        <button type="button" onclick="switchTab('formulas')" id="hnav-formulas" class="hnav-btn flex-1 py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-0.5 transition-all">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+        <button type="button" onclick="switchTab('formulas')" id="hnav-formulas" class="hnav-btn flex-1 py-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-0.5 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
             <span>Formeln</span>
         </button>
     </nav>
 
-    <!-- App Shell (Main Content + Mutually Exclusive Split-Panels) -->
-    <div id="app-shell" class="flex-1 flex flex-col lg:flex-row w-full max-w-[1600px] mx-auto relative">
+    <!-- ========================================================= -->
+    <!-- APP SHELL (MAIN CONTENT + INDEPENDENT SPLIT PANELS)       -->
+    <!-- ========================================================= -->
+    <div id="app-shell" class="flex-1 flex flex-col lg:flex-row w-full mx-auto relative">
 
-        <!-- Main Content Container -->
-        <main id="main-content" class="flex-1 min-w-0 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 transition-all">
+        <!-- Main Workspace -->
+        <main id="main-content" class="flex-1 min-w-0 w-full mx-auto transition-all">
 
-            <!-- ========================================================= -->
-            <!-- TAB 1: EINZELNE ÜBUNGSAUFGABEN & PAKETE                   -->
-            <!-- ========================================================= -->
-            <section id="tab-practice" class="space-y-6">
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm no-print">
-                    <div class="layout-controls-row flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-                        <div class="space-y-4 flex-1">
-                            <div>
-                                <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
-                                    Übungsaufgaben generieren
-                                </h2>
-                                <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                                    Wähle eine einzelne Aufgabe oder ein ganzes Paket (Teil A, Teil B oder Teil A + B gesamt) und dein Niveau.
-                                </p>
+            <!-- ===================================================== -->
+            <!-- TAB 1: ÜBUNGSAUFGABEN                                 -->
+            <!-- ===================================================== -->
+            <section id="tab-practice" class="space-y-5">
+                <div class="ui-surface rounded-xl p-4 sm:p-5 no-print">
+                    <div class="layout-controls-row flex flex-col gap-4">
+                        <div class="flex-1 space-y-3">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <h1 class="text-base font-semibold tracking-tight ui-ink-primary">Übungsaufgaben</h1>
+                                <span class="text-xs ui-ink-muted hidden sm:inline">Analysis &amp; Stochastik · Q2</span>
                             </div>
 
-                            <div class="layout-controls-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="layout-controls-grid grid grid-cols-1 gap-3">
                                 <!-- Topic Selector -->
                                 <div>
-                                    <label for="practice-topic" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                                        Aufgabenbereich (laut PDF)
+                                    <label for="practice-topic" class="block text-[11px] font-medium uppercase tracking-wider ui-ink-muted mb-1">
+                                        Aufgabenbereich
                                     </label>
-                                    <select id="practice-topic" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                        <optgroup label="Komplette Bereiche &amp; Zufall">
+                                    <select id="practice-topic" class="ui-input w-full rounded-lg px-3 py-2 text-sm">
+                                        <optgroup label="Pakete &amp; Zufall">
                                             <option value="random">Zufällige Einzelaufgabe (Alle Themen)</option>
-                                            <option value="randomA">Zufällige Einzelaufgabe aus Teil A (ohne TR)</option>
-                                            <option value="randomB">Zufällige Einzelaufgabe aus Teil B (mit TR)</option>
-                                            <option value="allA">Gesamt: Alle Aufgaben Teil A (Aufg. 1–5 · ohne TR)</option>
-                                            <option value="allB">Gesamt: Alle Aufgaben Teil B (Aufg. 6–8 · mit TR)</option>
-                                            <option value="allAB">Gesamt: Teil A + Teil B komplett (Aufg. 1–8)</option>
+                                            <option value="randomA">Zufällige Einzelaufgabe · Teil A (ohne TR)</option>
+                                            <option value="randomB">Zufällige Einzelaufgabe · Teil B (mit TR)</option>
+                                            <option value="allA">Komplett: Teil A (Aufg. 1–5 · ohne TR)</option>
+                                            <option value="allB">Komplett: Teil B (Aufg. 6–8 · mit TR)</option>
+                                            <option value="allAB">Komplett: Teil A + B (Aufg. 1–8)</option>
                                         </optgroup>
-                                        <optgroup label="Teil A · Hilfsmittelfrei (ohne Taschenrechner)">
-                                            <option value="1">Aufgabe 1 (ohne TR): Parameter, Stammfunktion &amp; Flächeninhalt</option>
-                                            <option value="2">Aufgabe 2 (ohne TR): Baumdiagramm &amp; Wahrscheinlichkeiten</option>
-                                            <option value="3">Aufgabe 3 (ohne TR): Tabelle, Erwartungswert, Varianz &amp; σ</option>
-                                            <option value="4">Aufgabe 4 (ohne TR): Faires Spiel beurteilen &amp; fair gestalten</option>
-                                            <option value="5">Aufgabe 5 (ohne TR): Kleine Bernoulli-Kette &amp; Binomialkoeffizient</option>
+                                        <optgroup label="Teil A · Hilfsmittelfrei (ohne TR)">
+                                            <option value="1">Aufgabe 1: Parameter, Stammfunktion &amp; Fläche</option>
+                                            <option value="2">Aufgabe 2: Baumdiagramm &amp; Pfadregeln</option>
+                                            <option value="3">Aufgabe 3: Verteilungstabelle, E(X), Var &amp; σ</option>
+                                            <option value="4">Aufgabe 4: Faires Spiel prüfen &amp; gestalten</option>
+                                            <option value="5">Aufgabe 5: Kleine Bernoulli-Kette</option>
                                         </optgroup>
                                         <optgroup label="Teil B · Mit Hilfsmitteln (GTR / GeoGebra)">
-                                            <option value="6">Aufgabe 6 (mit TR): Rekonstruktion, Gerade, Optimierung, Schnittpunkte, Integral</option>
-                                            <option value="7">Aufgabe 7 (mit TR): Ganzrationale Anwendung, Abstand, Tangente, Fläche</option>
-                                            <option value="8">Aufgabe 8 (mit TR): Bedingte Wsk., Kumulativ, μ/σ, Histogramm, 3×-Mindestens</option>
+                                            <option value="6">Aufgabe 6: Rekonstruktion, Optimierung, Schnitt, Integral</option>
+                                            <option value="7">Aufgabe 7: Anwendung, Abstand, Tangente, Fläche</option>
+                                            <option value="8">Aufgabe 8: Bedingte Wsk., Kumuliert, Histogramm, 3×-Mind.</option>
                                         </optgroup>
                                     </select>
                                 </div>
 
                                 <!-- Difficulty Selector -->
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                                        Schwierigkeitsgrad
-                                    </label>
-                                    <div class="grid grid-cols-3 gap-2">
-                                        <button type="button" onclick="setDifficulty('practice', 'einfach')" data-diff="einfach" class="diff-btn-practice touch-target py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all flex flex-col items-center justify-center leading-tight">
-                                            <span>Einfach</span>
-                                            <span class="text-[10px] font-normal opacity-75">Verstehen</span>
+                                    <span class="block text-[11px] font-medium uppercase tracking-wider ui-ink-muted mb-1">
+                                        Niveau
+                                    </span>
+                                    <div class="ui-segmented grid grid-cols-3 p-0.5 rounded-lg">
+                                        <button type="button" onclick="setDifficulty('practice', 'einfach')" data-diff="einfach" class="diff-btn-practice touch-target py-1.5 px-2 rounded-md text-xs font-medium transition-colors">
+                                            Einfach
                                         </button>
-                                        <button type="button" onclick="setDifficulty('practice', 'mittel')" data-diff="mittel" class="diff-btn-practice touch-target py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all flex flex-col items-center justify-center leading-tight">
-                                            <span>Mittel</span>
-                                            <span class="text-[10px] font-normal opacity-75">Klausur (GK)</span>
+                                        <button type="button" onclick="setDifficulty('practice', 'mittel')" data-diff="mittel" class="diff-btn-practice touch-target py-1.5 px-2 rounded-md text-xs font-medium transition-colors">
+                                            Mittel (GK)
                                         </button>
-                                        <button type="button" onclick="setDifficulty('practice', 'schwer')" data-diff="schwer" class="diff-btn-practice touch-target py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all flex flex-col items-center justify-center leading-tight">
-                                            <span>Schwer</span>
-                                            <span class="text-[10px] font-normal opacity-75">LK-Niveau</span>
+                                        <button type="button" onclick="setDifficulty('practice', 'schwer')" data-diff="schwer" class="diff-btn-practice touch-target py-1.5 px-2 rounded-md text-xs font-medium transition-colors">
+                                            Schwer (LK)
                                         </button>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Generate Button -->
-                        <button type="button" onclick="generateSingleTask()" class="touch-target w-full lg:w-auto px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition-all flex items-center justify-center gap-2 shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                            Aufgabe(n) generieren
+                        <button type="button" onclick="generateSingleTask()" class="ui-btn-primary touch-target w-full lg:w-auto px-5 py-2.5 rounded-lg text-sm font-medium inline-flex items-center justify-center gap-2 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                            Generieren
                         </button>
                     </div>
                 </div>
 
-                <!-- Single Task / Package Output Area -->
                 <div id="practice-output"></div>
             </section>
 
-            <!-- ========================================================= -->
-            <!-- TAB 2: ÜBUNGSAUFGABEN WIN (ORIGINALBLÄTTER + VARIATIONEN) -->
-            <!-- ========================================================= -->
-            <section id="tab-win" class="hidden space-y-6">
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm no-print">
-                    <div class="layout-controls-row flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-                        <div class="space-y-3 flex-1">
-                            <div>
-                                <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                                    Übungsaufgaben WIN (Arbeitsblätter)
-                                </h2>
-                                <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                                    Alle 7 Aufgaben direkt von deinen Arbeitsblättern – starte im Original oder generiere einzelne bzw. alle Blätter mit neuen Zahlen neu.
-                                </p>
-                            </div>
+            <!-- ===================================================== -->
+            <!-- TAB 2: ÜBUNGSAUFGABEN WIN                             -->
+            <!-- ===================================================== -->
+            <section id="tab-win" class="hidden space-y-5">
+                <div class="ui-surface rounded-xl p-4 sm:p-5 no-print space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                        <h1 class="text-base font-semibold tracking-tight ui-ink-primary">WIN-Arbeitsblätter</h1>
+                        <span class="text-xs ui-ink-muted">7 Originalblätter · einzeln oder gesamt variierbar</span>
+                    </div>
 
-                            <div>
-                                <label for="win-filter" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                                    Arbeitsblatt auswählen
-                                </label>
-                                <select id="win-filter" onchange="renderWinTasks()" class="w-full max-w-xl rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                    <option value="all">Alle 7 Arbeitsblätter anzeigen</option>
-                                    <option value="win_binomkoeff">1. AB Binomialkoeffizient (GA) · Gruppen 1–4</option>
-                                    <option value="win_busfahrt">2. Aufgabe Busfahrt (min min min)</option>
-                                    <option value="win_fahrradclub">3. Aufgabe Fahrradclub (Abitur NRW GK)</option>
-                                    <option value="win_getraenke">4. Aufgabe Getränkeabfüllung (Maschine A vs. B)</option>
-                                    <option value="win_heiner">5. Aufgabe Heiners Würfel (Testen eines Würfels)</option>
-                                    <option value="win_binomvert">6. Aufgaben Binomialverteilung (Diagramme zuordnen)</option>
-                                    <option value="win_skaterampe">7. Rekonstruktion Abitur-Stil: Skaterampe</option>
-                                </select>
-                            </div>
+                    <div class="layout-controls-row flex flex-col gap-3">
+                        <div class="flex-1">
+                            <label for="win-filter" class="block text-[11px] font-medium uppercase tracking-wider ui-ink-muted mb-1">
+                                Arbeitsblatt
+                            </label>
+                            <select id="win-filter" onchange="renderWinTasks()" class="ui-input w-full rounded-lg px-3 py-2 text-sm">
+                                <option value="all">Alle 7 Arbeitsblätter anzeigen</option>
+                                <option value="win_binomkoeff">1. AB Binomialkoeffizient (GA) · Gruppen 1–4</option>
+                                <option value="win_busfahrt">2. Aufgabe Busfahrt (min min min)</option>
+                                <option value="win_fahrradclub">3. Aufgabe Fahrradclub (Abitur NRW GK)</option>
+                                <option value="win_getraenke">4. Aufgabe Getränkeabfüllung (Maschine A vs. B)</option>
+                                <option value="win_heiner">5. Aufgabe Heiners Würfel (Testen eines Würfels)</option>
+                                <option value="win_binomvert">6. Aufgaben Binomialverteilung (Diagramme)</option>
+                                <option value="win_skaterampe">7. Rekonstruktion Abitur-Stil: Skaterampe</option>
+                            </select>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <button type="button" onclick="toggleAllSolutions('win-output', this)" class="touch-target px-3.5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs sm:text-sm border border-slate-200 dark:border-slate-700 transition-all">
-                                Alle Lösungen anzeigen
+                            <button type="button" onclick="toggleAllSolutions('win-output', this)" class="ui-btn-secondary touch-target px-3 py-2 rounded-lg text-xs font-medium">
+                                Alle Lösungen
                             </button>
-                            <button type="button" onclick="exportContainerToPDF('win-output', 'Übungsaufgaben WIN (Arbeitsblätter)')" class="touch-target px-3.5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs sm:text-sm border border-slate-200 dark:border-slate-700 transition-all" title="Aufgabenstellung + Lösungen auf Folgeseite als PDF speichern">
-                                Als PDF speichern
+                            <button type="button" onclick="exportContainerToPDF('win-output', 'Übungsaufgaben WIN (Arbeitsblätter)')" class="ui-btn-secondary touch-target px-3 py-2 rounded-lg text-xs font-medium" title="Aufgabenstellung + Lösungen auf Folgeseite als PDF speichern">
+                                PDF
                             </button>
-                            <button type="button" onclick="resetAllWinToOriginal()" class="touch-target px-3.5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs sm:text-sm border border-slate-200 dark:border-slate-700 transition-all">
-                                Original vom Blatt
+                            <button type="button" onclick="resetAllWinToOriginal()" class="ui-btn-secondary touch-target px-3 py-2 rounded-lg text-xs font-medium">
+                                Originale
                             </button>
-                            <button type="button" onclick="regenerateAllWinTasks()" class="touch-target px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm shadow-md shadow-emerald-500/20 transition-all flex items-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                                Alle neu generieren
+                            <button type="button" onclick="regenerateAllWinTasks()" class="ui-btn-primary touch-target px-3.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                                Alle neu
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- WIN Tasks Output Area -->
-                <div id="win-output" class="space-y-6"></div>
+                <div id="win-output" class="space-y-5"></div>
             </section>
 
-            <!-- ========================================================= -->
-            <!-- TAB 3: GANZE BEISPIELKLAUSUR                              -->
-            <!-- ========================================================= -->
-            <section id="tab-exam" class="hidden space-y-6">
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm no-print">
-                    <div class="layout-controls-row flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-                        <div class="space-y-4 flex-1">
-                            <div>
-                                <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>
-                                    Komplette Beispielklausur erstellen
-                                </h2>
-                                <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                                    Generiert eine vollständige Klausur (Teil A ohne TR + Teil B mit TR) inklusive Punkteverteilung, Timer und Formel-Übersicht.
-                                </p>
+            <!-- ===================================================== -->
+            <!-- TAB 3: BEISPIELKLAUSUR                                -->
+            <!-- ===================================================== -->
+            <section id="tab-exam" class="hidden space-y-5">
+                <div class="ui-surface rounded-xl p-4 sm:p-5 no-print">
+                    <div class="layout-controls-row flex flex-col gap-4">
+                        <div class="flex-1 space-y-3">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <h1 class="text-base font-semibold tracking-tight ui-ink-primary">Beispielklausur</h1>
+                                <span class="text-xs ui-ink-muted hidden sm:inline">Teil A + B · Punkte, Timer &amp; PDF-Export</span>
                             </div>
 
-                            <div class="layout-controls-grid grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <!-- Exam Difficulty -->
+                            <div class="layout-controls-grid grid grid-cols-1 gap-3">
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                                        Klausurniveau
+                                    <label for="exam-scope" class="block text-[11px] font-medium uppercase tracking-wider ui-ink-muted mb-1">
+                                        Umfang
                                     </label>
-                                    <div class="grid grid-cols-3 gap-2">
-                                        <button type="button" onclick="setDifficulty('exam', 'einfach')" data-diff="einfach" class="diff-btn-exam touch-target py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all flex flex-col items-center justify-center leading-tight">
-                                            <span>Einfach</span>
-                                            <span class="text-[10px] font-normal opacity-75">Einstieg (90m)</span>
-                                        </button>
-                                        <button type="button" onclick="setDifficulty('exam', 'mittel')" data-diff="mittel" class="diff-btn-exam touch-target py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all flex flex-col items-center justify-center leading-tight">
-                                            <span>Mittel</span>
-                                            <span class="text-[10px] font-normal opacity-75">GK (135m)</span>
-                                        </button>
-                                        <button type="button" onclick="setDifficulty('exam', 'schwer')" data-diff="schwer" class="diff-btn-exam touch-target py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all flex flex-col items-center justify-center leading-tight">
-                                            <span>Schwer</span>
-                                            <span class="text-[10px] font-normal opacity-75">LK (180m)</span>
-                                        </button>
-                                    </div>
+                                    <select id="exam-scope" class="ui-input w-full rounded-lg px-3 py-2 text-sm">
+                                        <option value="all">Komplette Klausur (Teil A + Teil B)</option>
+                                        <option value="teilA">Nur Teil A · Hilfsmittelfrei (Aufg. 1–5)</option>
+                                        <option value="teilB">Nur Teil B · Mit Hilfsmitteln (Aufg. 6–8)</option>
+                                        <option value="analysis">Nur Analysis (Aufg. 1, 6, 7)</option>
+                                        <option value="stochastik">Nur Stochastik (Aufg. 2, 3, 4, 5, 8)</option>
+                                    </select>
                                 </div>
 
-                                <!-- Exam Scope -->
                                 <div>
-                                    <label for="exam-scope" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                                        Umfang der Klausur
-                                    </label>
-                                    <select id="exam-scope" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-violet-500">
-                                        <option value="all">Komplette Klausur (Teil A ohne TR + Teil B mit TR)</option>
-                                        <option value="teilA">Nur Teil A · Hilfsmittelfrei (Aufgaben 1, 2, 3, 4, 5)</option>
-                                        <option value="teilB">Nur Teil B · Mit Hilfsmitteln (Aufgaben 6, 7, 8)</option>
-                                        <option value="analysis">Nur Analysis-Teil (Aufgaben 1, 6, 7)</option>
-                                        <option value="stochastik">Nur Stochastik-Teil (Aufgaben 2, 3, 4, 5, 8)</option>
-                                    </select>
+                                    <span class="block text-[11px] font-medium uppercase tracking-wider ui-ink-muted mb-1">
+                                        Niveau &amp; Zeit
+                                    </span>
+                                    <div class="ui-segmented grid grid-cols-3 p-0.5 rounded-lg">
+                                        <button type="button" onclick="setDifficulty('exam', 'einfach')" data-diff="einfach" class="diff-btn-exam touch-target py-1.5 px-2 rounded-md text-xs font-medium transition-colors">
+                                            90 min
+                                        </button>
+                                        <button type="button" onclick="setDifficulty('exam', 'mittel')" data-diff="mittel" class="diff-btn-exam touch-target py-1.5 px-2 rounded-md text-xs font-medium transition-colors">
+                                            GK · 135 m
+                                        </button>
+                                        <button type="button" onclick="setDifficulty('exam', 'schwer')" data-diff="schwer" class="diff-btn-exam touch-target py-1.5 px-2 rounded-md text-xs font-medium transition-colors">
+                                            LK · 180 m
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <button type="button" onclick="generateFullExam()" class="touch-target w-full lg:w-auto px-6 py-3.5 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-violet-500/20 transition-all flex items-center justify-center gap-2 shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-                            Beispielklausur generieren
+                        <button type="button" onclick="generateFullExam()" class="ui-btn-primary touch-target w-full lg:w-auto px-5 py-2.5 rounded-lg text-sm font-medium inline-flex items-center justify-center gap-2 shrink-0">
+                            Klausur erstellen
                         </button>
                     </div>
                 </div>
 
-                <!-- Exam Output Area -->
                 <div id="exam-output"></div>
             </section>
 
-            <!-- ========================================================= -->
-            <!-- TAB 4: FORMEL- & SYSTEM-BIBLIOTHEK                        -->
-            <!-- ========================================================= -->
-            <section id="tab-formulas" class="hidden space-y-6">
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <!-- ===================================================== -->
+            <!-- TAB 4: FORMELN & SYSTEME                              -->
+            <!-- ===================================================== -->
+            <section id="tab-formulas" class="hidden space-y-5">
+                <div class="ui-surface rounded-xl p-4 sm:p-5 space-y-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Alle Klausur-Systeme &amp; Formeln</h2>
-                            <p class="text-sm text-slate-500 dark:text-slate-400">Klicke auf eine Karte, um die ausführliche Erklärung, das Rechenrezept und ein Beispiel zu öffnen.</p>
+                            <h1 class="text-base font-semibold tracking-tight ui-ink-primary">Formeln &amp; Systeme</h1>
+                            <p class="text-xs ui-ink-muted mt-0.5">Erklärungen, Rechenrezepte &amp; Signalwörter, wann welches Verfahren genutzt wird.</p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <input id="formula-search" type="search" oninput="renderFormulaLibrary()" placeholder="Suchen (z.B. Tangente, Bernoulli)..." class="w-full sm:w-64 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        </div>
+                        <input id="formula-search" type="search" oninput="renderFormulaLibrary()" placeholder="Suchen (z. B. Nullstellen, kumuliert)..." class="ui-input w-full sm:w-64 rounded-lg px-3 py-1.5 text-sm">
                     </div>
-                    <div class="flex flex-wrap gap-2 mt-4">
-                        <button type="button" onclick="setFormulaFilter('all')" id="ff-all" class="ff-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Alle</button>
-                        <button type="button" onclick="setFormulaFilter('Analysis')" id="ff-Analysis" class="ff-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Analysis (Aufg. 1, 6, 7)</button>
-                        <button type="button" onclick="setFormulaFilter('Stochastik')" id="ff-Stochastik" class="ff-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Stochastik (Aufg. 2, 3, 4, 5, 8)</button>
+
+                    <div class="ui-segmented inline-flex p-0.5 rounded-lg">
+                        <button type="button" onclick="setFormulaFilter('all')" id="ff-all" class="ff-btn px-3 py-1 rounded-md text-xs font-medium transition-colors">Alle</button>
+                        <button type="button" onclick="setFormulaFilter('Analysis')" id="ff-Analysis" class="ff-btn px-3 py-1 rounded-md text-xs font-medium transition-colors">Analysis</button>
+                        <button type="button" onclick="setFormulaFilter('Stochastik')" id="ff-Stochastik" class="ff-btn px-3 py-1 rounded-md text-xs font-medium transition-colors">Stochastik</button>
                     </div>
                 </div>
 
-                <!-- Entscheidungshilfe: Wann benutze ich was? -->
-                <div id="formula-decision-guide" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden"></div>
+                <!-- Entscheidungshilfe -->
+                <div id="formula-decision-guide" class="ui-surface rounded-xl overflow-hidden"></div>
 
-                <div id="formula-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <!-- Formel-Karten -->
+                <div id="formula-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
             </section>
 
         </main>
 
         <!-- ========================================================= -->
-        <!-- COLLAPSIBLE GEOGEBRA CLASSIC PANEL                        -->
+        <!-- SPLIT PANEL: GEOGEBRA CLASSIC                             -->
         <!-- ========================================================= -->
-        <aside id="geogebra-panel" aria-label="GeoGebra Classic" class="split-tool-panel hidden fixed inset-0 z-40 lg:sticky lg:top-16 lg:inset-auto lg:z-20 lg:h-[calc(100vh-4rem)] lg:w-[46%] lg:min-w-[440px] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl lg:shadow-none flex flex-col no-print">
-            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 shrink-0">
+        <aside id="geogebra-panel" aria-label="GeoGebra Classic" class="split-tool-panel hidden fixed inset-0 z-40 lg:sticky lg:z-20 border-l flex flex-col no-print" style="background-color: var(--bg-surface); border-color: var(--border-hairline);">
+            <div class="px-4 py-2.5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-hairline); background-color: var(--bg-subtle);">
                 <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span>
-                    <h2 class="font-bold text-sm text-slate-900 dark:text-white truncate">GeoGebra Classic</h2>
-                    <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">Für Teil B (Aufg. 6–8)</span>
+                    <h2 class="font-semibold text-sm ui-ink-primary truncate">GeoGebra Classic</h2>
+                    <span class="hidden sm:inline-block text-[11px] ui-ink-muted">Teil B</span>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="toggleGeoGebraExpand()" id="ggb-expand-btn" class="panel-expand-btn hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-700/70 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors" title="Breite umschalten">
-                        Vergrößern
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="toggleGeoGebraExpand()" id="ggb-expand-btn" class="panel-expand-btn ui-btn-secondary hidden items-center px-2.5 py-1 rounded-md text-xs font-medium" title="Breite umschalten">
+                        Breiter
                     </button>
-                    <a href="https://www.geogebra.org/classic?lang=de" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition-colors" title="In neuem Tab öffnen" aria-label="GeoGebra in neuem Tab öffnen">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+                    <a href="https://www.geogebra.org/classic?lang=de" target="_blank" rel="noopener noreferrer" class="ui-btn-ghost p-1.5 rounded-md" title="In neuem Tab öffnen" aria-label="GeoGebra in neuem Tab öffnen">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
                     </a>
-                    <button type="button" onclick="toggleGeoGebra(false)" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/50 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors" title="GeoGebra ausblenden" aria-label="GeoGebra ausblenden">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <button type="button" onclick="toggleGeoGebra(false)" class="ui-btn-ghost p-1.5 rounded-md" title="Schließen" aria-label="GeoGebra schließen">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
             </div>
 
-            <div class="flex-1 relative bg-slate-100 dark:bg-slate-950">
-                <div id="ggb-loading" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-500 dark:text-slate-400 text-xs pointer-events-none">
-                    <div class="w-7 h-7 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-                    <span>GeoGebra Classic wird geladen...</span>
+            <div class="flex-1 relative" style="background-color: var(--bg-canvas);">
+                <div id="ggb-loading" class="absolute inset-0 flex flex-col items-center justify-center gap-2 ui-ink-muted text-xs pointer-events-none">
+                    <div class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin opacity-60"></div>
+                    <span>GeoGebra Classic wird geladen…</span>
                 </div>
                 <iframe id="ggb-iframe" title="GeoGebra Classic" class="w-full h-full border-0 relative z-10" allow="fullscreen" onload="document.getElementById('ggb-loading').classList.add('hidden')"></iframe>
             </div>
         </aside>
 
         <!-- ========================================================= -->
-        <!-- COLLAPSIBLE FORMELSAMMLUNG PANEL (abitur.nrw)             -->
+        <!-- SPLIT PANEL: FORMELSAMMLUNG (abitur.nrw)                  -->
         <!-- ========================================================= -->
-        <aside id="formelsammlung-panel" aria-label="Formelsammlung abitur.nrw" class="split-tool-panel hidden fixed inset-0 z-40 lg:sticky lg:top-16 lg:inset-auto lg:z-20 lg:h-[calc(100vh-4rem)] lg:w-[46%] lg:min-w-[440px] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl lg:shadow-none flex flex-col no-print">
-            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-amber-50/70 dark:bg-slate-800/70 shrink-0">
+        <aside id="formelsammlung-panel" aria-label="Formelsammlung abitur.nrw" class="split-tool-panel hidden fixed inset-0 z-40 lg:sticky lg:z-20 border-l flex flex-col no-print" style="background-color: var(--bg-surface); border-color: var(--border-hairline);">
+            <div class="px-4 py-2.5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-hairline); background-color: var(--bg-subtle);">
                 <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-                    <h2 class="font-bold text-sm text-slate-900 dark:text-white truncate">Formelsammlung (abitur.nrw)</h2>
-                    <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[10px] font-bold">Ab Abitur 2026</span>
+                    <h2 class="font-semibold text-sm ui-ink-primary truncate">Formelsammlung</h2>
+                    <span class="hidden sm:inline-block text-[11px] ui-ink-muted">abitur.nrw</span>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="toggleFormelsammlungExpand()" id="fs-expand-btn" class="panel-expand-btn hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-700/70 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors" title="Breite umschalten">
-                        Vergrößern
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="toggleFormelsammlungExpand()" id="fs-expand-btn" class="panel-expand-btn ui-btn-secondary hidden items-center px-2.5 py-1 rounded-md text-xs font-medium" title="Breite umschalten">
+                        Breiter
                     </button>
-                    <button type="button" onclick="toggleFormelsammlung(false)" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/50 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors" title="Formelsammlung ausblenden" aria-label="Formelsammlung ausblenden">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <button type="button" onclick="toggleFormelsammlung(false)" class="ui-btn-ghost p-1.5 rounded-md" title="Schließen" aria-label="Formelsammlung schließen">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
             </div>
 
-            <!-- Quick Chapter Jump & Search -->
-            <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 shrink-0">
+            <!-- Search & Chapter Jump -->
+            <div class="px-4 py-2.5 border-b space-y-2 shrink-0" style="border-color: var(--border-hairline); background-color: var(--bg-surface);">
                 <div class="relative">
-                    <input id="fs-search" type="text" oninput="filterFormelsammlung()" placeholder="In Formelsammlung suchen (z.B. pq-Formel, Sigma, Integral)..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-3 pr-8 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <button type="button" id="fs-search-clear" onclick="clearFormelsammlungSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200" aria-label="Suche leeren">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <input id="fs-search" type="text" oninput="filterFormelsammlung()" placeholder="In Formelsammlung suchen…" class="ui-input w-full rounded-lg pl-3 pr-8 py-1.5 text-xs">
+                    <button type="button" id="fs-search-clear" onclick="clearFormelsammlungSearch()" class="hidden ui-btn-ghost absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded" aria-label="Suche leeren">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
-                    <button type="button" onclick="scrollFormelsammlungTo('fs-sec-1')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition-colors">1 Grundlagen</button>
-                    <button type="button" onclick="scrollFormelsammlungTo('fs-sec-2')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition-colors">2 Analysis</button>
-                    <button type="button" onclick="scrollFormelsammlungTo('fs-sec-3')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/40 text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition-colors">3 Geo / LA</button>
-                    <button type="button" onclick="scrollFormelsammlungTo('fs-sec-4')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition-colors">4 Stochastik</button>
+                    <button type="button" onclick="scrollFormelsammlungTo('fs-sec-1')" class="ui-formula-chip px-2.5 py-1 rounded-md text-[11px] font-medium">1 Grundlagen</button>
+                    <button type="button" onclick="scrollFormelsammlungTo('fs-sec-2')" class="ui-formula-chip px-2.5 py-1 rounded-md text-[11px] font-medium">2 Analysis</button>
+                    <button type="button" onclick="scrollFormelsammlungTo('fs-sec-3')" class="ui-formula-chip px-2.5 py-1 rounded-md text-[11px] font-medium">3 Geo / LA</button>
+                    <button type="button" onclick="scrollFormelsammlungTo('fs-sec-4')" class="ui-formula-chip px-2.5 py-1 rounded-md text-[11px] font-medium">4 Stochastik</button>
                 </div>
             </div>
 
-            <!-- Scrollable Official Formula Document Content -->
+            <!-- Independent Scrollable Document -->
             <div id="fs-content" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 text-xs sm:text-sm leading-relaxed"></div>
         </aside>
 
@@ -487,31 +457,31 @@
     <!-- ========================================================= -->
     <!-- FORMULA EXPLANATION MODAL                                 -->
     <!-- ========================================================= -->
-    <div id="formula-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print" onclick="if (event.target === this) closeFormulaModal()">
-        <div class="animate-modal w-full max-w-2xl max-h-[88vh] bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4 bg-slate-50 dark:bg-slate-800/60">
+    <div id="formula-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/50 backdrop-blur-[2px] no-print" onclick="if (event.target === this) closeFormulaModal()">
+        <div class="animate-modal ui-surface w-full max-w-2xl max-h-[88vh] rounded-xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b flex items-start justify-between gap-4" style="border-color: var(--border-hairline); background-color: var(--bg-subtle);">
                 <div>
-                    <div id="modal-badges" class="flex flex-wrap items-center gap-2 mb-1"></div>
-                    <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white"></h3>
+                    <div id="modal-badges" class="flex flex-wrap items-center gap-2 mb-1.5"></div>
+                    <h3 id="modal-title" class="text-base sm:text-lg font-semibold ui-ink-primary"></h3>
                 </div>
-                <button type="button" onclick="closeFormulaModal()" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 transition-colors" aria-label="Schließen">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                <button type="button" onclick="closeFormulaModal()" class="ui-btn-ghost p-1.5 rounded-lg" aria-label="Schließen">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-            <div id="modal-body" class="p-6 overflow-y-auto space-y-5 text-sm leading-relaxed"></div>
-            <div class="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex justify-end">
-                <button type="button" onclick="closeFormulaModal()" class="touch-target px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
-                    Verstanden &amp; schließen
+            <div id="modal-body" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm leading-relaxed"></div>
+            <div class="px-5 py-3 border-t flex justify-end" style="border-color: var(--border-hairline); background-color: var(--bg-subtle);">
+                <button type="button" onclick="closeFormulaModal()" class="ui-btn-primary touch-target px-4 py-1.5 rounded-lg text-xs font-medium">
+                    Schließen
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Dedicated Print / PDF Container (Tasks on Page 1+, Solutions on Next Page) -->
+    <!-- Dedicated Print / PDF Container -->
     <div id="print-sheet" aria-hidden="true"></div>
 
     <!-- Toast Notification -->
-    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-[70] hidden px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-xl transition-all no-print"></div>
+    <div id="toast" role="status" aria-live="polite" class="ui-btn-primary fixed bottom-5 right-5 z-[70] hidden px-3.5 py-2.5 rounded-lg text-xs font-medium shadow-lg no-print"></div>
 
 </body>
 </html>

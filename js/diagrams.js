@@ -1,6 +1,5 @@
 /* ============================================================================
-   SVG Diagram Generators (Baumdiagramm, Histogramm, Kumuliert, Skaterampe)
-   Dark-Mode-Ready & Accessible
+   SVG Diagram Generators (Editorial Neutral Theme – Light & Pure Gray Dark)
    ============================================================================ */
 (function (root) {
     'use strict';
@@ -10,33 +9,30 @@
 
     function createTreeSVG({ a1, a2, pA1, pA2, b1, b2, pB1_A1, pB2_A1, pB1_A2, pB2_A2 }) {
         return `
-        <div class="my-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 overflow-x-auto">
-            <svg viewBox="0 0 420 200" role="img" aria-label="Zweistufiges Baumdiagramm" class="w-full max-w-md mx-auto h-auto text-slate-800 dark:text-slate-200">
-                <!-- Root to Level 1 -->
-                <line x1="30" y1="100" x2="170" y2="50" stroke="currentColor" stroke-width="2" opacity="0.6"/>
-                <line x1="30" y1="100" x2="170" y2="150" stroke="currentColor" stroke-width="2" opacity="0.6"/>
-                <!-- Level 1 to Level 2 -->
-                <line x1="200" y1="50" x2="345" y2="25" stroke="currentColor" stroke-width="2" opacity="0.6"/>
-                <line x1="200" y1="50" x2="345" y2="75" stroke="currentColor" stroke-width="2" opacity="0.6"/>
-                <line x1="200" y1="150" x2="345" y2="125" stroke="currentColor" stroke-width="2" opacity="0.6"/>
-                <line x1="200" y1="150" x2="345" y2="175" stroke="currentColor" stroke-width="2" opacity="0.6"/>
-                <!-- Nodes -->
-                <circle cx="30" cy="100" r="5" fill="#6366f1"/>
-                <circle cx="185" cy="50" r="15" class="svg-node-primary" stroke-width="2"/>
-                <text x="185" y="54" text-anchor="middle" font-size="12" font-weight="700" class="svg-node-primary-text">${a1}</text>
-                <circle cx="185" cy="150" r="15" class="svg-node-primary" stroke-width="2"/>
-                <text x="185" y="154" text-anchor="middle" font-size="12" font-weight="700" class="svg-node-primary-text">${a2}</text>
+        <div class="svg-frame my-3 p-3 rounded-lg overflow-x-auto">
+            <svg viewBox="0 0 420 200" role="img" aria-label="Zweistufiges Baumdiagramm" class="w-full max-w-md mx-auto h-auto">
+                <line x1="30" y1="100" x2="170" y2="50" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+                <line x1="30" y1="100" x2="170" y2="150" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+                <line x1="200" y1="50" x2="345" y2="25" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+                <line x1="200" y1="50" x2="345" y2="75" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+                <line x1="200" y1="150" x2="345" y2="125" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+                <line x1="200" y1="150" x2="345" y2="175" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
 
-                <circle cx="360" cy="25" r="14" class="svg-node-secondary" stroke-width="2"/>
-                <text x="360" y="29" text-anchor="middle" font-size="11" font-weight="700" class="svg-node-secondary-text">${b1}</text>
-                <circle cx="360" cy="75" r="14" class="svg-node-secondary" stroke-width="2"/>
-                <text x="360" y="79" text-anchor="middle" font-size="11" font-weight="700" class="svg-node-secondary-text">${b2}</text>
-                <circle cx="360" cy="125" r="14" class="svg-node-secondary" stroke-width="2"/>
-                <text x="360" y="129" text-anchor="middle" font-size="11" font-weight="700" class="svg-node-secondary-text">${b1}</text>
-                <circle cx="360" cy="175" r="14" class="svg-node-secondary" stroke-width="2"/>
-                <text x="360" y="179" text-anchor="middle" font-size="11" font-weight="700" class="svg-node-secondary-text">${b2}</text>
+                <circle cx="30" cy="100" r="4" fill="currentColor" opacity="0.8"/>
+                <circle cx="185" cy="50" r="15" class="svg-node-primary" stroke-width="1.6"/>
+                <text x="185" y="54" text-anchor="middle" font-size="12" font-weight="600" class="svg-node-primary-text">${a1}</text>
+                <circle cx="185" cy="150" r="15" class="svg-node-primary" stroke-width="1.6"/>
+                <text x="185" y="154" text-anchor="middle" font-size="12" font-weight="600" class="svg-node-primary-text">${a2}</text>
 
-                <!-- Branch Labels -->
+                <circle cx="360" cy="25" r="14" class="svg-node-secondary" stroke-width="1.5"/>
+                <text x="360" y="29" text-anchor="middle" font-size="11" font-weight="600" class="svg-node-secondary-text">${b1}</text>
+                <circle cx="360" cy="75" r="14" class="svg-node-secondary" stroke-width="1.5"/>
+                <text x="360" y="79" text-anchor="middle" font-size="11" font-weight="600" class="svg-node-secondary-text">${b2}</text>
+                <circle cx="360" cy="125" r="14" class="svg-node-secondary" stroke-width="1.5"/>
+                <text x="360" y="129" text-anchor="middle" font-size="11" font-weight="600" class="svg-node-secondary-text">${b1}</text>
+                <circle cx="360" cy="175" r="14" class="svg-node-secondary" stroke-width="1.5"/>
+                <text x="360" y="179" text-anchor="middle" font-size="11" font-weight="600" class="svg-node-secondary-text">${b2}</text>
+
                 <text x="95" y="64" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">${pA1}</text>
                 <text x="95" y="144" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">${pA2}</text>
                 <text x="272" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">${pB1_A1}</text>
@@ -67,27 +63,27 @@
             const x = padL + k * barW + 0.8;
             const y = padT + plotH - bh;
             if (bh > 0.3) {
-                bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1.5, barW - 1.6).toFixed(1)}" height="${bh.toFixed(1)}" rx="1.2" fill="#6366f1" opacity="0.88"/>`;
+                bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1.5, barW - 1.6).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" class="svg-bar-primary" opacity="0.88"/>`;
             }
         }
         const step = kMaxAxis <= 13 ? 1 : (kMaxAxis <= 25 ? 5 : 10);
         let ticks = '';
         for (let k = 0; k <= kMaxAxis; k += step) {
             const tx = padL + (k + 0.5) * barW;
-            ticks += `<text x="${tx.toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="8.5" fill="currentColor" opacity="0.78">${k}</text>`;
+            ticks += `<text x="${tx.toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="8.5" fill="currentColor" opacity="0.72">${k}</text>`;
         }
         const midY = (padT + plotH / 2).toFixed(1);
         return `
-        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
-            <div class="text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">${title}</div>
-            <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}" class="w-full h-auto text-slate-700 dark:text-slate-300">
-                <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2,2" opacity="0.22"/>
-                <line x1="${padL}" y1="${midY}" x2="${w - padR}" y2="${midY}" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2,2" opacity="0.22"/>
-                <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="currentColor" stroke-width="1" opacity="0.55"/>
-                <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="currentColor" stroke-width="1" opacity="0.55"/>
-                <text x="${padL - 4}" y="${padT + 3}" text-anchor="end" font-size="8" fill="currentColor" opacity="0.72">${fmtDE(yMax, 2)}</text>
-                <text x="${padL - 4}" y="${(padT + plotH / 2 + 3).toFixed(1)}" text-anchor="end" font-size="8" fill="currentColor" opacity="0.72">${fmtDE(yMax / 2, 2)}</text>
-                <text x="${padL - 4}" y="${padT + plotH}" text-anchor="end" font-size="8" fill="currentColor" opacity="0.72">0</text>
+        <div class="svg-frame p-2.5 rounded-lg text-center">
+            <div class="text-xs font-semibold mb-1 ui-ink-primary">${title}</div>
+            <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}" class="w-full h-auto">
+                <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2,2" opacity="0.2"/>
+                <line x1="${padL}" y1="${midY}" x2="${w - padR}" y2="${midY}" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2,2" opacity="0.2"/>
+                <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+                <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+                <text x="${padL - 4}" y="${padT + 3}" text-anchor="end" font-size="8" fill="currentColor" opacity="0.68">${fmtDE(yMax, 2)}</text>
+                <text x="${padL - 4}" y="${(padT + plotH / 2 + 3).toFixed(1)}" text-anchor="end" font-size="8" fill="currentColor" opacity="0.68">${fmtDE(yMax / 2, 2)}</text>
+                <text x="${padL - 4}" y="${padT + plotH}" text-anchor="end" font-size="8" fill="currentColor" opacity="0.68">0</text>
                 ${bars}
                 ${ticks}
             </svg>
@@ -105,8 +101,8 @@
         [0.75, 0.80, 0.85, 0.90, 0.95, 1.00].forEach(yv => {
             const y = padT + plotH - ((yv - yMin) / (yMax - yMin)) * plotH;
             const is95 = Math.abs(yv - 0.95) < 1e-6;
-            grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="${is95 ? '#ef4444' : 'currentColor'}" stroke-width="${is95 ? '1.4' : '0.7'}" stroke-dasharray="${is95 ? '4,3' : '2,2'}" opacity="${is95 ? '0.85' : '0.28'}"/>`;
-            grid += `<text x="${padL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="${is95 ? '#ef4444' : 'currentColor'}" font-weight="${is95 ? '700' : '400'}" opacity="0.88">${fmtDE(yv, 2)}</text>`;
+            grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="${is95 ? '#dc2626' : 'currentColor'}" stroke-width="${is95 ? '1.3' : '0.7'}" stroke-dasharray="${is95 ? '4,3' : '2,2'}" opacity="${is95 ? '0.85' : '0.24'}"/>`;
+            grid += `<text x="${padL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="${is95 ? '#dc2626' : 'currentColor'}" font-weight="${is95 ? '600' : '400'}" opacity="0.85">${fmtDE(yv, 2)}</text>`;
         });
         for (let k = kStart; k <= kEnd; k++) {
             const cdf = binomCDF(n, p, k);
@@ -115,18 +111,18 @@
                 const topY = padT + plotH - ((Math.min(cdf, yMax) - yMin) / (yMax - yMin)) * plotH;
                 const bh = padT + plotH - topY;
                 const above95 = cdf >= 0.95;
-                bars += `<rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${Math.max(4, barW - 4).toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5" fill="${above95 ? '#6366f1' : '#94a3b8'}" stroke="${above95 ? '#4338ca' : '#475569'}" stroke-width="0.9" opacity="0.85"/>`;
+                bars += `<rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${Math.max(4, barW - 4).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" class="${above95 ? 'svg-bar-primary' : 'svg-bar-muted'}" opacity="0.85"/>`;
             }
             const tx = padL + (k - kStart + 0.5) * barW;
-            ticks += `<text x="${tx.toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.85">${k}</text>`;
+            ticks += `<text x="${tx.toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.82">${k}</text>`;
         }
         return `
-        <div class="my-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 overflow-x-auto">
-            <div class="text-xs font-bold mb-1.5 text-center text-slate-700 dark:text-slate-200">${title}</div>
-            <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}" class="w-full max-w-xl mx-auto h-auto text-slate-700 dark:text-slate-300">
+        <div class="svg-frame my-3 p-3 rounded-lg overflow-x-auto">
+            <div class="text-xs font-semibold mb-1.5 text-center ui-ink-primary">${title}</div>
+            <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}" class="w-full max-w-xl mx-auto h-auto">
                 ${grid}
-                <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="currentColor" stroke-width="1.2"/>
+                <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="currentColor" stroke-width="1.1"/>
+                <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="currentColor" stroke-width="1.1"/>
                 ${bars}
                 ${ticks}
             </svg>
@@ -152,20 +148,15 @@
         const fillPath = `${curvePts} L ${sx(L).toFixed(1)} ${sy(0).toFixed(1)} L ${sx(0).toFixed(1)} ${sy(0).toFixed(1)} Z`;
 
         return `
-        <div class="my-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 overflow-x-auto">
-            <div class="text-xs font-bold mb-1 text-center text-slate-700 dark:text-slate-200">Querschnitt der Skaterampe (Skizze, $x$ und $f(x)$ in m)</div>
-            <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Querschnitt einer Skaterampe" class="w-full max-w-lg mx-auto h-auto text-slate-700 dark:text-slate-300">
-                <!-- Axes -->
-                <line x1="${padL}" y1="${sy(0).toFixed(1)}" x2="${w - padR}" y2="${sy(0).toFixed(1)}" stroke="currentColor" stroke-width="1" opacity="0.5"/>
-                <line x1="${sx(0).toFixed(1)}" y1="${padT}" x2="${sx(0).toFixed(1)}" y2="${padT + plotH}" stroke="currentColor" stroke-width="1" opacity="0.5"/>
-                <!-- Concrete fill -->
-                <path d="${fillPath}" fill="#6366f1" opacity="0.18"/>
-                <!-- Ground & Platform (Dark-Mode-Ready) -->
-                <line x1="${sx(-0.9).toFixed(1)}" y1="${sy(0).toFixed(1)}" x2="${sx(0).toFixed(1)}" y2="${sy(0).toFixed(1)}" class="svg-ramp-ground" stroke-width="3" stroke-linecap="round"/>
-                <line x1="${sx(L).toFixed(1)}" y1="${sy(H).toFixed(1)}" x2="${sx(L + 1.1).toFixed(1)}" y2="${sy(H).toFixed(1)}" class="svg-ramp-ground" stroke-width="3" stroke-linecap="round"/>
-                <!-- Ramp curve -->
-                <path d="${curvePts}" fill="none" class="svg-ramp-curve" stroke-width="3" stroke-linecap="round"/>
-                <!-- Labels -->
+        <div class="svg-frame my-3 p-3 rounded-lg overflow-x-auto">
+            <div class="text-xs font-semibold mb-1 text-center ui-ink-primary">Querschnitt der Skaterampe (Skizze, $x$ und $f(x)$ in m)</div>
+            <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Querschnitt einer Skaterampe" class="w-full max-w-lg mx-auto h-auto">
+                <line x1="${padL}" y1="${sy(0).toFixed(1)}" x2="${w - padR}" y2="${sy(0).toFixed(1)}" stroke="currentColor" stroke-width="1" opacity="0.45"/>
+                <line x1="${sx(0).toFixed(1)}" y1="${padT}" x2="${sx(0).toFixed(1)}" y2="${padT + plotH}" stroke="currentColor" stroke-width="1" opacity="0.45"/>
+                <path d="${fillPath}" fill="currentColor" opacity="0.08"/>
+                <line x1="${sx(-0.9).toFixed(1)}" y1="${sy(0).toFixed(1)}" x2="${sx(0).toFixed(1)}" y2="${sy(0).toFixed(1)}" class="svg-ramp-ground" stroke-width="2.6" stroke-linecap="round"/>
+                <line x1="${sx(L).toFixed(1)}" y1="${sy(H).toFixed(1)}" x2="${sx(L + 1.1).toFixed(1)}" y2="${sy(H).toFixed(1)}" class="svg-ramp-ground" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="${curvePts}" fill="none" class="svg-ramp-curve" stroke-width="2.6" stroke-linecap="round"/>
                 <text x="${sx(-0.5).toFixed(1)}" y="${(sy(0) - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">Boden</text>
                 <text x="${sx(L + 0.55).toFixed(1)}" y="${(sy(H) - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">Plattform (${fmtDE(H, 1)} m)</text>
                 <text x="${sx(0).toFixed(1)}" y="${(padT + plotH + 14).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="currentColor">0</text>
